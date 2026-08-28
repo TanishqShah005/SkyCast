@@ -1,5 +1,6 @@
 package com.example.skycast.data.repository
 
+import com.example.skycast.BuildConfig
 import com.example.skycast.data.api.RetrofitInstance
 import retrofit2.HttpException
 import java.io.IOException
@@ -10,14 +11,13 @@ class WeatherRepository {
 
     suspend fun getCurrentWeather(
         city: String,
-        apiKey: String
     ): WeatherResult {
 
         return try {
 
             val response = api.getCurrentWeather(
                 city = city,
-                apiKey = apiKey
+                apiKey = BuildConfig.OPENWEATHER_API_KEY
             )
 
             WeatherResult.Success(response)

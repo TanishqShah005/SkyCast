@@ -32,8 +32,7 @@ class WeatherViewModel : ViewModel() {
 
             when (
                 val result = repository.getCurrentWeather(
-                    city = city.trim(),
-                    apiKey = BuildConfig.OPENWEATHER_API_KEY
+                    city = city.trim()
                 )
             ) {
 
