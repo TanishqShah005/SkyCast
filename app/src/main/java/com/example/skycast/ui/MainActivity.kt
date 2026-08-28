@@ -23,63 +23,71 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupListeners() {
-
         binding.btnGetWeather.setOnClickListener {
-
-            val city =
-                binding.etCity.text?.toString()?.trim().orEmpty()
+            val city = binding.etCity.text
+                ?.toString()
+                ?.trim()
+                .orEmpty()
 
             viewModel.getWeather(city)
         }
     }
 
     private fun observeUiState() {
-
         viewModel.uiState.observe(this) { state ->
 
             when (state) {
-
-                WeatherUiState.Idle -> {
-                    binding.progressBar.visibility = View.GONE
-                }
-
-                WeatherUiState.Loading -> {
-                    binding.progressBar.visibility = View.VISIBLE
-                    binding.btnGetWeather.isEnabled = false
-                    binding.tvError.text = ""
-                }
-
-                is WeatherUiState.Success -> {
-
-                    binding.progressBar.visibility = View.GONE
-                    binding.btnGetWeather.isEnabled = true
-                    binding.tvError.text = ""
-
-                    val weather = state.weather
-
-                    binding.tvCity.text = weather.name
-
-                    binding.tvTemperature.text =
-                        "${weather.main.temp}°C"
-
-                    binding.tvHumidity.text =
-                        "Humidity: ${weather.main.humidity}%"
-
-                    binding.tvCondition.text =
-                        weather.weather
-                            .firstOrNull()
-                            ?.description
-                            ?.replaceFirstChar { it.uppercase() }
-                            ?: "Unknown"
-                }
-
-                is WeatherUiState.Error -> {
-
-                    binding.progressBar.visibility = View.GONE
-                    binding.btnGetWeather.isEnabled = true
-                    binding.tvError.text = state.message
-                }
+                WeatherUiState.Idle -> handleIdleState()
+                WeatherUiState.Loading -> handleLoadingState()
+                is WeatherUiState.Success -> handleSuccessState(state)
+                is WeatherUiState.Error -> handleErrorState(state)
             }
         }
+    }
+
+    private fun handleIdleState() {
+        binding.progressBar.visibility = View.GONE
+        binding.btnGetWeather.isEnabled = true
+    }
+
+    private fun handleLoadingState() {
+        binding.progressBar.visibility = View.VISIBLE
+        binding.btnGetWeather.isEnabled = false
+        binding.tvError.text = ""
+
+        binding.tvCity.text = "Loading..."
+        binding.tvTemperature.text = "--°C"
+        binding.tvCondition.text = "Weather condition"
+        binding.tvHumidity.text = "Humidity: --%"
+    }
+
+    private fun handleSuccessState(state: WeatherUiState.Success) {
+
+        binding.progressBar.visibility = View.GONE
+        binding.btnGetWeather.isEnabled = true
+        binding.tvError.text = ""
+
+        val weather = state.weather
+
+        binding.tvCity.text = weather.name
+
+        binding.tvTemperature.text =
+            "${weather.main.temp}°C"
+
+        binding.tvHumidity.text =
+            "Humidity: ${weather.main.humidity}%"
+
+        binding.tvCondition.text =
+            weather.weather
+                .firstOrNull()
+                ?.description
+                ?.replaceFirstChar { it.uppercase() }
+                ?: "Unknown"
+    }
+
+    private fun handleErrorState(state: WeatherUiState.Error) {
+        binding.progressBar.visibility = View.GONE
+        binding.btnGetWeather.isEnabled = true
+        binding.tvError.text = state.message
     }
 }
