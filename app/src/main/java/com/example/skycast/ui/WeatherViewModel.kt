@@ -5,7 +5,6 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.skycast.BuildConfig
-import com.example.skycast.data.model.WeatherResponse
 import com.example.skycast.data.repository.WeatherRepository
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
@@ -15,29 +14,22 @@ class WeatherViewModel : ViewModel() {
 
     private val repository = WeatherRepository()
 
-    private val _weather = MutableLiveData<WeatherResponse?>()
-    val weather: LiveData<WeatherResponse?> = _weather
+    private val _uiState =
+        MutableLiveData<WeatherUiState>(WeatherUiState.Idle)
 
-    private val _isLoading = MutableLiveData<Boolean>()
-    val isLoading: LiveData<Boolean> = _isLoading
-
-    private val _error = MutableLiveData<String?>()
-    val error: LiveData<String?> = _error
+    val uiState: LiveData<WeatherUiState> = _uiState
 
     fun getWeather(city: String) {
 
         if (city.isBlank()) {
-            _isLoading.value = false
-            _error.value = "Please enter a city name"
+            _uiState.value =
+                WeatherUiState.Error("Please enter a city name")
             return
         }
 
-        _weather.value = null
-        _error.value = null
-
         viewModelScope.launch {
 
-            _isLoading.value = true
+            _uiState.value = WeatherUiState.Loading
 
             try {
                 val response = repository.getCurrentWeather(
@@ -45,28 +37,38 @@ class WeatherViewModel : ViewModel() {
                     apiKey = BuildConfig.OPENWEATHER_API_KEY
                 )
 
-                _weather.value = response
+                _uiState.value =
+                    WeatherUiState.Success(response)
 
             } catch (e: HttpException) {
 
-                _error.value = when (e.code()) {
+                val message = when (e.code()) {
                     401 -> "Invalid API key"
                     404 -> "City not found"
                     429 -> "Too many requests. Please try again later."
-                    in 500..599 -> "Weather service is temporarily unavailable"
-                    else -> "Unable to fetch weather data"
+                    in 500..599 ->
+                        "Weather service is temporarily unavailable"
+
+                    else ->
+                        "Unable to fetch weather data"
                 }
+
+                _uiState.value =
+                    WeatherUiState.Error(message)
 
             } catch (e: IOException) {
 
-                _error.value = "Please check your internet connection"
+                _uiState.value =
+                    WeatherUiState.Error(
+                        "Please check your internet connection"
+                    )
 
             } catch (e: Exception) {
 
-                _error.value = "Something went wrong. Please try again."
-
-            } finally {
-                _isLoading.value = false
+                _uiState.value =
+                    WeatherUiState.Error(
+                        "Something went wrong. Please try again."
+                    )
             }
         }
     }

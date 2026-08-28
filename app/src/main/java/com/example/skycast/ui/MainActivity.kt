@@ -1,9 +1,7 @@
 package com.example.skycast.ui
 
-import android.annotation.SuppressLint
 import android.os.Bundle
 import android.view.View
-import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import com.example.skycast.databinding.ActivityMainBinding
@@ -21,53 +19,67 @@ class MainActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         setupListeners()
-        observeWeather()
+        observeUiState()
     }
 
     private fun setupListeners() {
 
         binding.btnGetWeather.setOnClickListener {
 
-            val city = binding.etCity.text?.toString()?.trim().orEmpty()
+            val city =
+                binding.etCity.text?.toString()?.trim().orEmpty()
 
             viewModel.getWeather(city)
         }
     }
 
-    @SuppressLint("SetTextI18n")
-    private fun observeWeather() {
+    private fun observeUiState() {
 
-        viewModel.weather.observe(this) { weather ->
+        viewModel.uiState.observe(this) { state ->
 
-            if (weather == null) {
-                return@observe
+            when (state) {
+
+                WeatherUiState.Idle -> {
+                    binding.progressBar.visibility = View.GONE
+                }
+
+                WeatherUiState.Loading -> {
+                    binding.progressBar.visibility = View.VISIBLE
+                    binding.btnGetWeather.isEnabled = false
+                    binding.tvError.text = ""
+                }
+
+                is WeatherUiState.Success -> {
+
+                    binding.progressBar.visibility = View.GONE
+                    binding.btnGetWeather.isEnabled = true
+                    binding.tvError.text = ""
+
+                    val weather = state.weather
+
+                    binding.tvCity.text = weather.name
+
+                    binding.tvTemperature.text =
+                        "${weather.main.temp}°C"
+
+                    binding.tvHumidity.text =
+                        "Humidity: ${weather.main.humidity}%"
+
+                    binding.tvCondition.text =
+                        weather.weather
+                            .firstOrNull()
+                            ?.description
+                            ?.replaceFirstChar { it.uppercase() }
+                            ?: "Unknown"
+                }
+
+                is WeatherUiState.Error -> {
+
+                    binding.progressBar.visibility = View.GONE
+                    binding.btnGetWeather.isEnabled = true
+                    binding.tvError.text = state.message
+                }
             }
-
-            binding.tvCity.text = weather.name
-
-            binding.tvTemperature.text =
-                "${weather.main.temp}°C"
-
-            binding.tvHumidity.text =
-                "Humidity: ${weather.main.humidity}%"
-
-            binding.tvCondition.text =
-                weather.weather.firstOrNull()?.description
-                    ?.replaceFirstChar { it.uppercase() }
-                    ?: "Unknown"
-        }
-
-        viewModel.isLoading.observe(this) { isLoading ->
-
-            binding.progressBar.visibility =
-                if (isLoading) View.VISIBLE else View.GONE
-
-            binding.btnGetWeather.isEnabled = !isLoading
-        }
-
-        viewModel.error.observe(this) { error ->
-
-            binding.tvError.text = error ?: ""
         }
     }
 }
