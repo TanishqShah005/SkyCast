@@ -14,6 +14,7 @@ data class Coordinates(
 
 data class MainWeather(
     val temp: Double,
+    val feels_like: Double,
     val humidity: Int
 )
 

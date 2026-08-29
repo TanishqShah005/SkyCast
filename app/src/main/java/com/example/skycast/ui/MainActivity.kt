@@ -118,9 +118,11 @@ class MainActivity : AppCompatActivity() {
                 ?.replaceFirstChar { it.uppercase() }
                 ?: "Unknown"
 
-        // Humidity
         binding.tvHumidity.text =
-            "💧  Humidity ${weather.main.humidity}%"
+            "${weather.main.humidity}%"
+
+        binding.tvFeelsLike.text =
+            "${weather.main.feels_like.toInt()}°"
 
         // Weather icon + dynamic background
         weatherCondition?.let {
