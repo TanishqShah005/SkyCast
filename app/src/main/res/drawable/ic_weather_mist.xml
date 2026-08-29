@@ -10,11 +10,11 @@
         android:pathData="M15,28h70v6H15z" />
 
     <path
-        android:fillColor="#90A4AE"
+        android:fillColor="#78909C"
         android:pathData="M8,44h84v6H8z" />
 
     <path
-        android:fillColor="#B0BEC5"
+        android:fillColor="#CFD8DC"
         android:pathData="M15,60h70v6H15z" />
 
     <path

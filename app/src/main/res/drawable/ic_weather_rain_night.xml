@@ -6,11 +6,11 @@
     android:viewportHeight="100">
 
     <path
-        android:fillColor="#5C6BC0"
+        android:fillColor="#546E7A"
         android:pathData="M37,8A22,22 0,1 0,53 43A20,20 0,0 1,37 8" />
 
     <path
-        android:fillColor="#78909C"
+        android:fillColor="#607D8B"
         android:pathData="M22,61h56c11,0 17,-7 17,-16s-7,-16 -17,-16c-3,-12 -13,-20 -27,-20C37,9 26,20 24,34C13,35 7,42 7,51c0,6 6,10 15,10z" />
 
     <path
@@ -18,7 +18,7 @@
         android:pathData="M30,66c0,0 -7,10 -7,15a7,7 0,0 0,14 0c0,-5 -7,-15 -7,-15z" />
 
     <path
-        android:fillColor="#29B6F6"
+        android:fillColor="#4FC3F7"
         android:pathData="M52,66c0,0 -7,10 -7,15a7,7 0,0 0,14 0c0,-5 -7,-15 -7,-15z" />
 
     <path

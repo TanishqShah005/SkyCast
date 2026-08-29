@@ -2,6 +2,7 @@ package com.example.skycast.ui
 
 import android.os.Bundle
 import android.view.View
+import android.view.inputmethod.EditorInfo
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import com.example.skycast.data.mapper.WeatherIconMapper
@@ -26,6 +27,29 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupListeners() {
+
+        binding.etCity.setOnFocusChangeListener { _, hasFocus ->
+            if (hasFocus && binding.etCity.text?.isNotEmpty() == true) {
+                binding.etCity.selectAll()
+            }
+        }
+
+        binding.etCity.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+
+                val city = binding.etCity.text
+                    ?.toString()
+                    ?.trim()
+                    .orEmpty()
+
+                viewModel.getWeather(city)
+
+                true
+            } else {
+                false
+            }
+        }
+
         binding.btnGetWeather.setOnClickListener {
             val city = binding.etCity.text
                 ?.toString()
