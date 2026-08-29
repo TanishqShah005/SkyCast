@@ -4,6 +4,9 @@ import android.os.Bundle
 import android.view.View
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import com.example.skycast.data.mapper.WeatherIconMapper
+import com.example.skycast.data.mapper.WeatherThemeMapper
+import com.example.skycast.data.model.WeatherResponse
 import com.example.skycast.databinding.ActivityMainBinding
 
 class MainActivity : AppCompatActivity() {
@@ -38,8 +41,14 @@ class MainActivity : AppCompatActivity() {
 
             when (state) {
                 WeatherUiState.Idle -> handleIdleState()
+
                 WeatherUiState.Loading -> handleLoadingState()
-                is WeatherUiState.Success -> handleSuccessState(state)
+
+                is WeatherUiState.Success -> handleSuccessState(
+                    weather = state.weather,
+                    searchedCity = state.searchedCity
+                )
+
                 is WeatherUiState.Error -> handleErrorState(state)
             }
         }
@@ -55,39 +64,60 @@ class MainActivity : AppCompatActivity() {
         binding.btnGetWeather.isEnabled = false
         binding.tvError.text = ""
 
-        binding.tvCity.text = "Loading..."
-        binding.tvTemperature.text = "--°C"
-        binding.tvCondition.text = "Weather condition"
-        binding.tvHumidity.text = "Humidity: --%"
+        binding.weatherCard.visibility = View.GONE
     }
 
-    private fun handleSuccessState(state: WeatherUiState.Success) {
+    private fun handleSuccessState(
+        weather: WeatherResponse,
+        searchedCity: String
+    ) {
 
         binding.progressBar.visibility = View.GONE
         binding.btnGetWeather.isEnabled = true
         binding.tvError.text = ""
 
-        val weather = state.weather
+        binding.weatherCard.visibility = View.VISIBLE
 
-        binding.tvCity.text = weather.name
+        // Display the city entered by the user
+        binding.tvCity.text = searchedCity
 
+        // Temperature
         binding.tvTemperature.text =
-            "${weather.main.temp}°C"
+            "${weather.main.temp.toInt()}°"
 
-        binding.tvHumidity.text =
-            "Humidity: ${weather.main.humidity}%"
+        // Weather condition
+        val weatherCondition = weather.weather.firstOrNull()
 
         binding.tvCondition.text =
-            weather.weather
-                .firstOrNull()
+            weatherCondition
                 ?.description
                 ?.replaceFirstChar { it.uppercase() }
                 ?: "Unknown"
+
+        // Humidity
+        binding.tvHumidity.text =
+            "💧  Humidity ${weather.main.humidity}%"
+
+        // Weather icon + dynamic background
+        weatherCondition?.let {
+
+            binding.ivWeatherIcon.setImageResource(
+                WeatherIconMapper.getIconResource(it.icon)
+            )
+
+            val backgroundResource =
+                WeatherThemeMapper.getBackground(it.icon)
+
+            binding.weatherCard.setBackgroundResource(
+                backgroundResource
+            )
+        }
     }
 
     private fun handleErrorState(state: WeatherUiState.Error) {
         binding.progressBar.visibility = View.GONE
         binding.btnGetWeather.isEnabled = true
+        binding.weatherCard.visibility = View.GONE
         binding.tvError.text = state.message
     }
 }

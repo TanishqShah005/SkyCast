@@ -7,7 +7,8 @@ import java.io.IOException
 
 class WeatherRepository {
 
-    private val api = RetrofitInstance.api
+    private val weatherApi = RetrofitInstance.api
+    private val geocodingApi = RetrofitInstance.geocodingApi
 
     suspend fun getCurrentWeather(
         city: String,
@@ -15,8 +16,22 @@ class WeatherRepository {
 
         return try {
 
-            val response = api.getCurrentWeather(
+            // Step 1: Convert city name to coordinates
+            val locations = geocodingApi.getCoordinates(
                 city = city,
+                apiKey = BuildConfig.OPENWEATHER_API_KEY
+            )
+
+            if (locations.isEmpty()) {
+                return WeatherResult.Error("City not found")
+            }
+
+            val location = locations.first()
+
+            // Step 2: Fetch weather using coordinates
+            val response = weatherApi.getCurrentWeather(
+                latitude = location.lat,
+                longitude = location.lon,
                 apiKey = BuildConfig.OPENWEATHER_API_KEY
             )
 
@@ -26,7 +41,7 @@ class WeatherRepository {
 
             val message = when (e.code()) {
                 401 -> "Invalid API key"
-                404 -> "City not found"
+                404 -> "Location not found"
                 429 -> "Too many requests. Please try again later."
                 in 500..599 ->
                     "Weather service is temporarily unavailable"

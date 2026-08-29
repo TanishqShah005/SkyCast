@@ -20,7 +20,9 @@ class WeatherViewModel : ViewModel() {
 
     fun getWeather(city: String) {
 
-        if (city.isBlank()) {
+        val searchedCity = city.trim()
+
+        if (searchedCity.isBlank()) {
             _uiState.value =
                 WeatherUiState.Error("Please enter a city name")
             return
@@ -32,13 +34,16 @@ class WeatherViewModel : ViewModel() {
 
             when (
                 val result = repository.getCurrentWeather(
-                    city = city.trim()
+                    city = searchedCity
                 )
             ) {
 
                 is WeatherResult.Success -> {
                     _uiState.value =
-                        WeatherUiState.Success(result.data)
+                        WeatherUiState.Success(
+                            weather = result.data,
+                            searchedCity = searchedCity
+                        )
                 }
 
                 is WeatherResult.Error -> {

@@ -9,7 +9,8 @@ sealed interface WeatherUiState {
     data object Loading : WeatherUiState
 
     data class Success(
-        val weather: WeatherResponse
+        val weather: WeatherResponse,
+        val searchedCity: String
     ) : WeatherUiState
 
     data class Error(
