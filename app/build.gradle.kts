@@ -76,4 +76,7 @@ dependencies {
     // ViewModel + LiveData
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.9.2")
     implementation("androidx.lifecycle:lifecycle-livedata-ktx:2.9.2")
+
+    // Location
+    implementation("com.google.android.gms:play-services-location:21.3.0")
 }

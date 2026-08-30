@@ -1,15 +1,22 @@
 package com.example.skycast.ui
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.os.Bundle
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
+import kotlinx.coroutines.launch
 import com.example.skycast.data.mapper.WeatherIconMapper
 import com.example.skycast.data.mapper.WeatherThemeMapper
 import com.example.skycast.data.model.WeatherResponse
 import com.example.skycast.databinding.ActivityMainBinding
+import com.example.skycast.data.location.LocationProvider
 
 class MainActivity : AppCompatActivity() {
 
@@ -19,11 +26,37 @@ class MainActivity : AppCompatActivity() {
 
     private val viewModel: WeatherViewModel by viewModels()
 
+    private lateinit var locationProvider: LocationProvider
+
+    private val locationPermissionLauncher =
+        registerForActivityResult(
+            ActivityResultContracts.RequestMultiplePermissions()
+        ) { permissions ->
+
+            val fineLocationGranted =
+                permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true
+
+            val coarseLocationGranted =
+                permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+
+            if (fineLocationGranted || coarseLocationGranted) {
+
+                getUserLocation()
+
+            } else {
+
+                binding.tvError.text =
+                    "Location permission was denied. You can search for a city manually."
+            }
+        }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        locationProvider = LocationProvider(this)
 
         setupListeners()
         observeUiState()
@@ -61,6 +94,10 @@ class MainActivity : AppCompatActivity() {
                 .orEmpty()
 
             viewModel.getWeather(city)
+        }
+
+        binding.cityInputLayout.setEndIconOnClickListener {
+            requestLocationPermission()
         }
     }
 
@@ -184,6 +221,76 @@ class MainActivity : AppCompatActivity() {
             adapter = forecastAdapter
 
             setHasFixedSize(true)
+        }
+    }
+
+    private fun requestLocationPermission() {
+
+        binding.tvError.text = ""
+
+        val fineGranted =
+            ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.ACCESS_FINE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
+
+        val coarseGranted =
+            ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.ACCESS_COARSE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
+
+        if (fineGranted || coarseGranted) {
+            getUserLocation()
+        } else {
+            locationPermissionLauncher.launch(
+                arrayOf(
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+                )
+            )
+        }
+    }
+
+    private fun getUserLocation() {
+
+        lifecycleScope.launch {
+
+            binding.progressBar.visibility = View.VISIBLE
+            binding.tvError.text = ""
+
+            val location =
+                locationProvider.getCurrentLocation()
+
+            if (location == null) {
+
+                binding.progressBar.visibility = View.GONE
+
+                binding.tvError.text =
+                    "Unable to determine your current location"
+
+                return@launch
+            }
+
+            val city =
+                locationProvider.getCityName(
+                    latitude = location.latitude,
+                    longitude = location.longitude
+                )
+
+            binding.progressBar.visibility = View.GONE
+
+            if (city != null) {
+
+                binding.etCity.setText(city)
+
+                viewModel.getWeather(city)
+
+            } else {
+
+                binding.tvError.text =
+                    "Unable to determine your city"
+            }
         }
     }
 }
