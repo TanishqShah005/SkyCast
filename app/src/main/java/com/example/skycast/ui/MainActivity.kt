@@ -1,24 +1,32 @@
 package com.example.skycast.ui
 
 import android.Manifest
+import android.animation.ObjectAnimator
 import android.content.pm.PackageManager
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.view.Gravity
 import android.view.View
 import android.view.inputmethod.EditorInfo
+import android.view.animation.AccelerateDecelerateInterpolator
+import android.view.animation.LinearInterpolator
 import androidx.activity.viewModels
-import androidx.appcompat.app.AppCompatActivity
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.skycast.R
-import kotlinx.coroutines.launch
 import com.example.skycast.data.local.FavoritesManager
+import com.example.skycast.data.location.LocationProvider
 import com.example.skycast.data.mapper.WeatherIconMapper
 import com.example.skycast.data.mapper.WeatherThemeMapper
 import com.example.skycast.data.model.WeatherResponse
 import com.example.skycast.databinding.ActivityMainBinding
-import com.example.skycast.data.location.LocationProvider
+import kotlinx.coroutines.launch
+import kotlin.math.abs
+
 
 class MainActivity : AppCompatActivity() {
 
@@ -33,16 +41,52 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var locationProvider: LocationProvider
 
+
+    // =========================================================
+    // WEATHER ANIMATION CONTROLLERS
+    // =========================================================
+
+    private val rainAnimators =
+        mutableListOf<ObjectAnimator>()
+
+    private val snowAnimators =
+        mutableListOf<ObjectAnimator>()
+
+    private val cloudAnimators =
+        mutableListOf<ObjectAnimator>()
+
+    private val sunAnimators =
+        mutableListOf<ObjectAnimator>()
+
+    private val mistAnimators =
+        mutableListOf<ObjectAnimator>()
+
+    private val moonAnimators =
+        mutableListOf<ObjectAnimator>()
+
+    private var lightningAnimator: ObjectAnimator? = null
+
+    private var currentEffect: String = ""
+
+
+    // =========================================================
+    // LOCATION PERMISSION
+    // =========================================================
+
     private val locationPermissionLauncher =
         registerForActivityResult(
             ActivityResultContracts.RequestMultiplePermissions()
         ) { permissions ->
 
             val fineLocationGranted =
-                permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true
+                permissions[
+                    Manifest.permission.ACCESS_FINE_LOCATION
+                ] == true
 
             val coarseLocationGranted =
-                permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+                permissions[
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+                ] == true
 
             if (fineLocationGranted || coarseLocationGranted) {
 
@@ -55,15 +99,24 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+
+    // =========================================================
+    // ON CREATE
+    // =========================================================
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        binding = ActivityMainBinding.inflate(layoutInflater)
+        binding =
+            ActivityMainBinding.inflate(layoutInflater)
+
         setContentView(binding.root)
 
-        locationProvider = LocationProvider(this)
+        locationProvider =
+            LocationProvider(this)
 
-        favoritesManager = FavoritesManager(this)
+        favoritesManager =
+            FavoritesManager(this)
 
         setupListeners()
         observeUiState()
@@ -72,57 +125,89 @@ class MainActivity : AppCompatActivity() {
         loadFavorites()
     }
 
+
+    // =========================================================
+    // LISTENERS
+    // =========================================================
+
     private fun setupListeners() {
 
         binding.etCity.setOnFocusChangeListener { _, hasFocus ->
-            if (hasFocus && binding.etCity.text?.isNotEmpty() == true) {
+
+            if (
+                hasFocus &&
+                binding.etCity.text?.isNotEmpty() == true
+            ) {
                 binding.etCity.selectAll()
             }
         }
 
-        binding.etCity.setOnEditorActionListener { _, actionId, _ ->
-            if (actionId == EditorInfo.IME_ACTION_DONE) {
 
-                val city = binding.etCity.text
-                    ?.toString()
-                    ?.trim()
-                    .orEmpty()
+        binding.etCity.setOnEditorActionListener {
+                _,
+                actionId,
+                _ ->
+
+            if (
+                actionId ==
+                EditorInfo.IME_ACTION_DONE
+            ) {
+
+                val city =
+                    binding.etCity.text
+                        ?.toString()
+                        ?.trim()
+                        .orEmpty()
 
                 viewModel.getWeather(city)
 
                 true
+
             } else {
+
                 false
             }
         }
 
+
         binding.btnGetWeather.setOnClickListener {
 
-            val city = binding.etCity.text
-                ?.toString()
-                ?.trim()
-                .orEmpty()
+            val city =
+                binding.etCity.text
+                    ?.toString()
+                    ?.trim()
+                    .orEmpty()
 
             viewModel.getWeather(city)
         }
 
+
         binding.cityInputLayout.setEndIconOnClickListener {
+
             requestLocationPermission()
         }
 
-        // Favorite current city
+
+        // =====================================================
+        // FAVORITE CURRENT CITY
+        // =====================================================
+
         binding.btnFavorite.setOnClickListener {
 
-            val city = binding.tvCity.text
-                ?.toString()
-                ?.trim()
-                .orEmpty()
+            val city =
+                binding.tvCity.text
+                    ?.toString()
+                    ?.trim()
+                    .orEmpty()
 
             if (city.isBlank()) {
                 return@setOnClickListener
             }
 
-            if (favoritesManager.isFavorite(city)) {
+
+            if (
+                favoritesManager.isFavorite(city)
+            ) {
 
                 favoritesManager.removeFavorite(city)
 
@@ -132,9 +217,15 @@ class MainActivity : AppCompatActivity() {
             }
 
             loadFavorites()
+
             updateFavoriteButton(city)
         }
     }
+
+
+    // =========================================================
+    // UI STATE
+    // =========================================================
 
     private fun observeUiState() {
 
@@ -149,6 +240,7 @@ class MainActivity : AppCompatActivity() {
                     handleLoadingState()
 
                 is WeatherUiState.Success ->
+
                     handleSuccessState(
                         weather = state.weather,
                         searchedCity = state.searchedCity,
@@ -161,22 +253,43 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+
     private fun handleIdleState() {
 
-        binding.progressBar.visibility = View.GONE
-        binding.btnGetWeather.isEnabled = true
+        binding.progressBar.visibility =
+            View.GONE
+
+        binding.btnGetWeather.isEnabled =
+            true
     }
+
 
     private fun handleLoadingState() {
 
-        binding.progressBar.visibility = View.VISIBLE
-        binding.btnGetWeather.isEnabled = false
+        binding.progressBar.visibility =
+            View.VISIBLE
+
+        binding.btnGetWeather.isEnabled =
+            false
+
         binding.tvError.text = ""
 
-        binding.weatherCard.visibility = View.GONE
-        binding.tvForecastTitle.visibility = View.GONE
-        binding.rvForecast.visibility = View.GONE
+        binding.weatherCard.visibility =
+            View.GONE
+
+        binding.tvForecastTitle.visibility =
+            View.GONE
+
+        binding.rvForecast.visibility =
+            View.GONE
+
+        stopAllWeatherAnimations()
     }
+
+
+    // =========================================================
+    // SUCCESS
+    // =========================================================
 
     private fun handleSuccessState(
         weather: WeatherResponse,
@@ -184,150 +297,1399 @@ class MainActivity : AppCompatActivity() {
         forecast: List<com.example.skycast.data.model.ForecastDay>
     ) {
 
-        binding.progressBar.visibility = View.GONE
-        binding.btnGetWeather.isEnabled = true
+        binding.progressBar.visibility =
+            View.GONE
+
+        binding.btnGetWeather.isEnabled =
+            true
+
         binding.tvError.text = ""
 
-        binding.weatherCard.visibility = View.VISIBLE
+        binding.weatherCard.visibility =
+            View.VISIBLE
 
-        // Display the city entered by the user
-        binding.tvCity.text = searchedCity
 
-        // Update favorite button
-        updateFavoriteButton(searchedCity)
+        // -----------------------------------------------------
+        // CITY
+        // -----------------------------------------------------
 
-        // Temperature
+        binding.tvCity.text =
+            searchedCity
+
+
+        // -----------------------------------------------------
+        // FAVORITE BUTTON
+        // -----------------------------------------------------
+
+        updateFavoriteButton(
+            searchedCity
+        )
+
+
+        // -----------------------------------------------------
+        // TEMPERATURE
+        // -----------------------------------------------------
+
         binding.tvTemperature.text =
             "${weather.main.temp.toInt()}°"
 
-        // Weather condition
-        val weatherCondition = weather.weather.firstOrNull()
+
+        // -----------------------------------------------------
+        // WEATHER CONDITION
+        // -----------------------------------------------------
+
+        val weatherCondition =
+            weather.weather.firstOrNull()
+
 
         binding.tvCondition.text =
             weatherCondition
                 ?.description
-                ?.replaceFirstChar { it.uppercase() }
+                ?.replaceFirstChar {
+                    it.uppercase()
+                }
                 ?: "Unknown"
+
+
+        // -----------------------------------------------------
+        // HUMIDITY
+        // -----------------------------------------------------
 
         binding.tvHumidity.text =
             "${weather.main.humidity}%"
 
+
+        // -----------------------------------------------------
+        // FEELS LIKE
+        // -----------------------------------------------------
+
         binding.tvFeelsLike.text =
             "${weather.main.feels_like.toInt()}°"
 
-        // Weather icon + dynamic background
+
+        // -----------------------------------------------------
+        // WEATHER ICON + BACKGROUND
+        // -----------------------------------------------------
+
         weatherCondition?.let {
 
             binding.ivWeatherIcon.setImageResource(
-                WeatherIconMapper.getIconResource(it.icon)
+                WeatherIconMapper.getIconResource(
+                    it.icon
+                )
             )
 
+
             val backgroundResource =
-                WeatherThemeMapper.getBackground(it.icon)
+                WeatherThemeMapper.getBackground(
+                    it.icon
+                )
+
 
             binding.weatherCard.setBackgroundResource(
                 backgroundResource
             )
+
+
+            // Start weather animation
+
+            startWeatherAnimation(
+                iconCode = it.icon,
+                weather = weather
+            )
         }
+
+
+        // -----------------------------------------------------
+        // FORECAST
+        // -----------------------------------------------------
 
         if (forecast.isNotEmpty()) {
 
-            binding.tvForecastTitle.visibility = View.VISIBLE
-            binding.rvForecast.visibility = View.VISIBLE
+            binding.tvForecastTitle.visibility =
+                View.VISIBLE
 
-            forecastAdapter.submitList(forecast)
+            binding.rvForecast.visibility =
+                View.VISIBLE
+
+            forecastAdapter.submitList(
+                forecast
+            )
 
         } else {
 
-            binding.tvForecastTitle.visibility = View.GONE
-            binding.rvForecast.visibility = View.GONE
+            binding.tvForecastTitle.visibility =
+                View.GONE
+
+            binding.rvForecast.visibility =
+                View.GONE
         }
     }
+
+
+    // =========================================================
+    // ERROR
+    // =========================================================
 
     private fun handleErrorState(
         state: WeatherUiState.Error
     ) {
 
-        binding.progressBar.visibility = View.GONE
-        binding.btnGetWeather.isEnabled = true
-        binding.weatherCard.visibility = View.GONE
+        binding.progressBar.visibility =
+            View.GONE
 
-        binding.tvError.text = state.message
+        binding.btnGetWeather.isEnabled =
+            true
 
-        binding.tvForecastTitle.visibility = View.GONE
-        binding.rvForecast.visibility = View.GONE
+        binding.weatherCard.visibility =
+            View.GONE
+
+        binding.tvError.text =
+            state.message
+
+        binding.tvForecastTitle.visibility =
+            View.GONE
+
+        binding.rvForecast.visibility =
+            View.GONE
+
+        stopAllWeatherAnimations()
     }
+
+
+    // =========================================================
+    // WEATHER ANIMATION SELECTOR
+    // =========================================================
+
+    private fun startWeatherAnimation(
+        iconCode: String,
+        weather: WeatherResponse
+    ) {
+
+        stopAllWeatherAnimations()
+
+        when {
+
+            // -------------------------------------------------
+            // SUNRISE
+            // -------------------------------------------------
+
+            isNearSunrise(weather) -> {
+
+                currentEffect =
+                    "sunrise"
+
+                startSunriseAnimation()
+            }
+
+
+            // -------------------------------------------------
+            // SUNSET
+            // -------------------------------------------------
+
+            isNearSunset(weather) -> {
+
+                currentEffect =
+                    "sunset"
+
+                startSunsetAnimation()
+            }
+
+
+            // -------------------------------------------------
+            // CLEAR DAY
+            // -------------------------------------------------
+
+            iconCode == "01d" -> {
+
+                currentEffect =
+                    "sun"
+
+                startSunRotationAnimation()
+            }
+
+
+            // -------------------------------------------------
+            // PARTLY CLOUDY
+            // -------------------------------------------------
+
+            iconCode == "02d" -> {
+
+                currentEffect =
+                    "partly_cloudy"
+
+                startSunHaloAnimation()
+
+                startCloudAnimation(
+                    amount = 1
+                )
+            }
+
+
+            // -------------------------------------------------
+            // CLOUDY
+            // -------------------------------------------------
+
+            iconCode == "03d" ||
+                    iconCode == "03n" -> {
+
+                currentEffect =
+                    "cloud"
+
+                startCloudAnimation(
+                    amount = 1
+                )
+            }
+
+
+            iconCode == "04d" ||
+                    iconCode == "04n" -> {
+
+                currentEffect =
+                    "cloud"
+
+                startCloudAnimation(
+                    amount = 2
+                )
+            }
+
+
+            // -------------------------------------------------
+            // RAIN
+            // -------------------------------------------------
+
+            iconCode.startsWith("09") ||
+                    iconCode.startsWith("10") -> {
+
+                currentEffect =
+                    "rain"
+
+                startRainAnimation()
+            }
+
+
+            // -------------------------------------------------
+            // THUNDERSTORM
+            // -------------------------------------------------
+
+            iconCode.startsWith("11") -> {
+
+                currentEffect =
+                    "storm"
+
+                startRainAnimation()
+
+                startLightningAnimation()
+            }
+
+
+            // -------------------------------------------------
+            // SNOW
+            // -------------------------------------------------
+
+            iconCode.startsWith("13") -> {
+
+                currentEffect =
+                    "snow"
+
+                startSnowAnimation()
+            }
+
+
+            // -------------------------------------------------
+            // MIST
+            // -------------------------------------------------
+
+            iconCode.startsWith("50") -> {
+
+                currentEffect =
+                    "mist"
+
+                startMistAnimation()
+            }
+
+
+            // -------------------------------------------------
+            // CLEAR NIGHT
+            // -------------------------------------------------
+
+            iconCode == "01n" -> {
+
+                currentEffect =
+                    "moon"
+
+                startMoonAnimation()
+            }
+
+
+            // -------------------------------------------------
+            // FALLBACK
+            // -------------------------------------------------
+
+            else -> {
+
+                currentEffect =
+                    "none"
+            }
+        }
+    }
+
+
+    // =========================================================
+    // RAIN
+    // =========================================================
+
+    private fun startRainAnimation() {
+
+        stopRainAnimation()
+
+        binding.rainOverlay.visibility =
+            View.VISIBLE
+
+        val rainCount = 22
+
+        repeat(rainCount) { index ->
+
+            val drop =
+                View(this)
+
+            val dropWidth =
+                if (index % 3 == 0) 3 else 2
+
+            val dropHeight =
+                if (index % 4 == 0) 28 else 20
+
+            val drawable =
+                GradientDrawable().apply {
+
+                    shape =
+                        GradientDrawable.RECTANGLE
+
+                    cornerRadius =
+                        dropWidth.toFloat()
+
+                    setColor(
+                        Color.argb(
+                            150,
+                            255,
+                            255,
+                            255
+                        )
+                    )
+                }
+
+            drop.background =
+                drawable
+
+            val params =
+                android.widget.FrameLayout.LayoutParams(
+                    dropWidth,
+                    dropHeight
+                )
+
+            params.gravity =
+                Gravity.TOP or Gravity.START
+
+            binding.rainOverlay.addView(
+                drop,
+                params
+            )
+
+            drop.post {
+
+                val overlayWidth =
+                    binding.rainOverlay.width
+                        .coerceAtLeast(1)
+
+                val overlayHeight =
+                    binding.rainOverlay.height
+
+                params.leftMargin =
+                    (
+                            Math.random() *
+                                    overlayWidth
+                            ).toInt()
+
+                params.topMargin =
+                    -dropHeight
+
+                drop.layoutParams =
+                    params
+
+                val randomDelay =
+                    (
+                            Math.random() *
+                                    900
+                            ).toLong()
+
+                val randomDuration =
+                    (
+                            700L +
+                                    Math.random() *
+                                    600L
+                            ).toLong()
+
+                val animator =
+                    ObjectAnimator.ofFloat(
+                        drop,
+                        View.TRANSLATION_Y,
+                        -dropHeight.toFloat(),
+                        overlayHeight.toFloat()
+                    ).apply {
+
+                        duration =
+                            randomDuration
+
+                        startDelay =
+                            randomDelay
+
+                        repeatCount =
+                            ObjectAnimator.INFINITE
+
+                        interpolator =
+                            LinearInterpolator()
+                    }
+
+                rainAnimators.add(
+                    animator
+                )
+
+                animator.start()
+            }
+        }
+    }
+
+
+    private fun stopRainAnimation() {
+
+        rainAnimators.forEach {
+            it.cancel()
+        }
+
+        rainAnimators.clear()
+
+        binding.rainOverlay.removeAllViews()
+
+        binding.rainOverlay.visibility =
+            View.GONE
+    }
+
+
+    // =========================================================
+    // SNOW
+    // =========================================================
+
+    private fun startSnowAnimation() {
+
+        stopSnowAnimation()
+
+        binding.rainOverlay.visibility =
+            View.VISIBLE
+
+        val snowCount = 18
+
+        repeat(snowCount) { index ->
+
+            val flake =
+                View(this)
+
+            val size =
+                when {
+
+                    index % 4 == 0 ->
+                        14
+
+                    index % 3 == 0 ->
+                        11
+
+                    else ->
+                        8
+                }
+
+            val drawable =
+                GradientDrawable().apply {
+
+                    shape =
+                        GradientDrawable.OVAL
+
+                    setColor(
+                        Color.argb(
+                            145,
+                            255,
+                            255,
+                            255
+                        )
+                    )
+                }
+
+            flake.background =
+                drawable
+
+            val params =
+                android.widget.FrameLayout.LayoutParams(
+                    size,
+                    size
+                )
+
+            params.gravity =
+                Gravity.TOP or Gravity.START
+
+            binding.rainOverlay.addView(
+                flake,
+                params
+            )
+
+            flake.post {
+
+                val overlayWidth =
+                    binding.rainOverlay.width
+                        .coerceAtLeast(1)
+
+                val overlayHeight =
+                    binding.rainOverlay.height
+
+                params.leftMargin =
+                    (
+                            Math.random() *
+                                    overlayWidth
+                            ).toInt()
+
+                params.topMargin =
+                    -size
+
+                flake.layoutParams =
+                    params
+
+                val randomDelay =
+                    (
+                            Math.random() *
+                                    1200
+                            ).toLong()
+
+                val randomDuration =
+                    (
+                            3500L +
+                                    Math.random() *
+                                    2500L
+                            ).toLong()
+
+                val animator =
+                    ObjectAnimator.ofFloat(
+                        flake,
+                        View.TRANSLATION_Y,
+                        -size.toFloat(),
+                        overlayHeight.toFloat()
+                    ).apply {
+
+                        duration =
+                            randomDuration
+
+                        startDelay =
+                            randomDelay
+
+                        repeatCount =
+                            ObjectAnimator.INFINITE
+
+                        interpolator =
+                            LinearInterpolator()
+                    }
+
+                snowAnimators.add(
+                    animator
+                )
+
+                animator.start()
+            }
+        }
+    }
+
+
+    private fun stopSnowAnimation() {
+
+        snowAnimators.forEach {
+            it.cancel()
+        }
+
+        snowAnimators.clear()
+    }
+
+
+    // =========================================================
+    // ☀️ ROTATING SUN
+    // =========================================================
+
+    private fun startSunRotationAnimation() {
+
+        stopSunAnimation()
+
+        binding.ivWeatherIcon.apply {
+
+            rotation =
+                0f
+
+            alpha =
+                1.0f
+
+            scaleX =
+                1.0f
+
+            scaleY =
+                1.0f
+        }
+
+
+        val rotationAnimator =
+            ObjectAnimator.ofFloat(
+                binding.ivWeatherIcon,
+                View.ROTATION,
+                0f,
+                360f
+            ).apply {
+
+                duration =
+                    12000L
+
+                repeatCount =
+                    ObjectAnimator.INFINITE
+
+                interpolator =
+                    LinearInterpolator()
+            }
+
+
+        sunAnimators.add(
+            rotationAnimator
+        )
+
+
+        rotationAnimator.start()
+    }
+
+
+    // =========================================================
+    // SUN HALO
+    // =========================================================
+
+    private fun startSunHaloAnimation() {
+
+        stopSunAnimation()
+
+        // Very subtle breathing
+        val scaleX =
+            ObjectAnimator.ofFloat(
+                binding.ivWeatherIcon,
+                View.SCALE_X,
+                0.985f,
+                1.015f
+            )
+
+        val scaleY =
+            ObjectAnimator.ofFloat(
+                binding.ivWeatherIcon,
+                View.SCALE_Y,
+                0.985f,
+                1.015f
+            )
+
+        val alpha =
+            ObjectAnimator.ofFloat(
+                binding.ivWeatherIcon,
+                View.ALPHA,
+                0.94f,
+                1.0f
+            )
+
+        sunAnimators.addAll(
+            listOf(
+                scaleX,
+                scaleY,
+                alpha
+            )
+        )
+
+        sunAnimators.forEach { animator ->
+
+            animator.duration = 5000L
+
+            animator.repeatMode =
+                ObjectAnimator.REVERSE
+
+            animator.repeatCount =
+                ObjectAnimator.INFINITE
+
+            animator.interpolator =
+                AccelerateDecelerateInterpolator()
+
+            animator.start()
+        }
+    }
+
+
+    private fun stopSunAnimation() {
+
+        sunAnimators.forEach {
+            it.cancel()
+        }
+
+        sunAnimators.clear()
+
+        binding.ivWeatherIcon.alpha =
+            1.0f
+
+        binding.ivWeatherIcon.scaleX =
+            1.0f
+
+        binding.ivWeatherIcon.scaleY =
+            1.0f
+
+        binding.ivWeatherIcon.rotation =
+            0f
+    }
+
+
+    // =========================================================
+    // CLOUD
+    // =========================================================
+
+    private fun startCloudAnimation(
+        amount: Int
+    ) {
+
+        stopCloudAnimation()
+
+        repeat(amount) { index ->
+
+            val direction =
+                if (index % 2 == 0)
+                    1f
+                else
+                    -1f
+
+            val animator =
+                ObjectAnimator.ofFloat(
+                    binding.ivWeatherIcon,
+                    View.TRANSLATION_X,
+                    -5f * direction,
+                    5f * direction
+                ).apply {
+
+                    duration =
+                        if (amount == 1)
+                            4200L
+                        else
+                            5000L
+
+                    repeatMode =
+                        ObjectAnimator.REVERSE
+
+                    repeatCount =
+                        ObjectAnimator.INFINITE
+
+                    interpolator =
+                        LinearInterpolator()
+                }
+
+            cloudAnimators.add(
+                animator
+            )
+
+            animator.start()
+        }
+    }
+
+
+    private fun stopCloudAnimation() {
+
+        cloudAnimators.forEach {
+            it.cancel()
+        }
+
+        cloudAnimators.clear()
+
+        binding.ivWeatherIcon.translationX =
+            0f
+    }
+
+
+    // =========================================================
+    // LIGHTNING
+    // =========================================================
+
+    private fun startLightningAnimation() {
+
+        stopLightningAnimation()
+
+        binding.rainOverlay.visibility =
+            View.VISIBLE
+
+        val flash =
+            View(this)
+
+        flash.setBackgroundColor(
+            Color.WHITE
+        )
+
+        flash.alpha =
+            0f
+
+        val params =
+            android.widget.FrameLayout.LayoutParams(
+                -1,
+                -1
+            )
+
+        binding.rainOverlay.addView(
+            flash,
+            params
+        )
+
+        lightningAnimator =
+            ObjectAnimator.ofFloat(
+                flash,
+                View.ALPHA,
+                0f,
+                0.55f,
+                0f,
+                0.0f,
+                0.35f,
+                0f
+            ).apply {
+
+                duration =
+                    650L
+
+                startDelay =
+                    3500L
+
+                repeatCount =
+                    ObjectAnimator.INFINITE
+
+                interpolator =
+                    LinearInterpolator()
+
+                start()
+            }
+    }
+
+
+    private fun stopLightningAnimation() {
+
+        lightningAnimator?.cancel()
+
+        lightningAnimator =
+            null
+    }
+
+
+    // =========================================================
+    // MIST
+    // =========================================================
+
+    private fun startMistAnimation() {
+
+        stopMistAnimation()
+
+        val alpha =
+            ObjectAnimator.ofFloat(
+                binding.ivWeatherIcon,
+                View.ALPHA,
+                0.72f,
+                1.0f
+            )
+
+        val translation =
+            ObjectAnimator.ofFloat(
+                binding.ivWeatherIcon,
+                View.TRANSLATION_X,
+                -3f,
+                3f
+            )
+
+        mistAnimators.addAll(
+            listOf(
+                alpha,
+                translation
+            )
+        )
+
+        mistAnimators.forEach {
+
+            it.duration =
+                4200L
+
+            it.repeatMode =
+                ObjectAnimator.REVERSE
+
+            it.repeatCount =
+                ObjectAnimator.INFINITE
+
+            it.interpolator =
+                AccelerateDecelerateInterpolator()
+
+            it.start()
+        }
+    }
+
+
+    private fun stopMistAnimation() {
+
+        mistAnimators.forEach {
+            it.cancel()
+        }
+
+        mistAnimators.clear()
+
+        binding.ivWeatherIcon.alpha =
+            1.0f
+
+        binding.ivWeatherIcon.translationX =
+            0f
+    }
+
+
+    // =========================================================
+    // MOON
+    // =========================================================
+
+    private fun startMoonAnimation() {
+
+        stopMoonAnimation()
+
+        val alpha =
+            ObjectAnimator.ofFloat(
+                binding.ivWeatherIcon,
+                View.ALPHA,
+                0.78f,
+                1.0f
+            )
+
+        val scale =
+            ObjectAnimator.ofFloat(
+                binding.ivWeatherIcon,
+                View.SCALE_X,
+                0.98f,
+                1.02f
+            )
+
+        moonAnimators.addAll(
+            listOf(
+                alpha,
+                scale
+            )
+        )
+
+        moonAnimators.forEach {
+
+            it.duration =
+                3000L
+
+            it.repeatMode =
+                ObjectAnimator.REVERSE
+
+            it.repeatCount =
+                ObjectAnimator.INFINITE
+
+            it.interpolator =
+                AccelerateDecelerateInterpolator()
+
+            it.start()
+        }
+    }
+
+
+    private fun stopMoonAnimation() {
+
+        moonAnimators.forEach {
+            it.cancel()
+        }
+
+        moonAnimators.clear()
+
+        binding.ivWeatherIcon.alpha =
+            1.0f
+
+        binding.ivWeatherIcon.scaleX =
+            1.0f
+
+        binding.ivWeatherIcon.scaleY =
+            1.0f
+    }
+
+
+    // =========================================================
+    // SUNRISE
+    // =========================================================
+
+    private fun startSunriseAnimation() {
+
+        stopSunAnimation()
+
+        val scaleX =
+            ObjectAnimator.ofFloat(
+                binding.ivWeatherIcon,
+                View.SCALE_X,
+                0.92f,
+                1.08f
+            )
+
+        val scaleY =
+            ObjectAnimator.ofFloat(
+                binding.ivWeatherIcon,
+                View.SCALE_Y,
+                0.92f,
+                1.08f
+            )
+
+        val alpha =
+            ObjectAnimator.ofFloat(
+                binding.ivWeatherIcon,
+                View.ALPHA,
+                0.70f,
+                1.0f
+            )
+
+        sunAnimators.addAll(
+            listOf(
+                scaleX,
+                scaleY,
+                alpha
+            )
+        )
+
+        sunAnimators.forEach {
+
+            it.duration =
+                3000L
+
+            it.repeatMode =
+                ObjectAnimator.REVERSE
+
+            it.repeatCount =
+                ObjectAnimator.INFINITE
+
+            it.interpolator =
+                AccelerateDecelerateInterpolator()
+
+            it.start()
+        }
+    }
+
+
+    // =========================================================
+    // SUNSET
+    // =========================================================
+
+    private fun startSunsetAnimation() {
+
+        stopSunAnimation()
+
+        val alpha =
+            ObjectAnimator.ofFloat(
+                binding.ivWeatherIcon,
+                View.ALPHA,
+                0.65f,
+                0.95f
+            )
+
+        val scale =
+            ObjectAnimator.ofFloat(
+                binding.ivWeatherIcon,
+                View.SCALE_X,
+                0.96f,
+                1.03f
+            )
+
+        sunAnimators.addAll(
+            listOf(
+                alpha,
+                scale
+            )
+        )
+
+        sunAnimators.forEach {
+
+            it.duration =
+                3500L
+
+            it.repeatMode =
+                ObjectAnimator.REVERSE
+
+            it.repeatCount =
+                ObjectAnimator.INFINITE
+
+            it.interpolator =
+                AccelerateDecelerateInterpolator()
+
+            it.start()
+        }
+    }
+
+
+    // =========================================================
+    // SUNRISE / SUNSET DETECTION
+    // =========================================================
+
+    private fun isNearSunrise(
+        weather: WeatherResponse
+    ): Boolean {
+
+        val sunrise =
+            getSunTime(
+                weather,
+                "sunrise"
+            )
+                ?: return false
+
+        val now =
+            System.currentTimeMillis() / 1000L
+
+        val difference =
+            abs(now - sunrise)
+
+        return difference <=
+                45 * 60
+    }
+
+
+    private fun isNearSunset(
+        weather: WeatherResponse
+    ): Boolean {
+
+        val sunset =
+            getSunTime(
+                weather,
+                "sunset"
+            )
+                ?: return false
+
+        val now =
+            System.currentTimeMillis() / 1000L
+
+        val difference =
+            abs(now - sunset)
+
+        return difference <=
+                45 * 60
+    }
+
+
+    // =========================================================
+    // SUN TIME
+    // =========================================================
+
+    private fun getSunTime(
+        weather: WeatherResponse,
+        propertyName: String
+    ): Long? {
+
+        return try {
+
+            val sysField =
+                weather.javaClass
+                    .declaredFields
+                    .firstOrNull {
+                        it.name.equals(
+                            "sys",
+                            ignoreCase = true
+                        )
+                    }
+                    ?: return null
+
+            sysField.isAccessible =
+                true
+
+            val sysObject =
+                sysField.get(weather)
+                    ?: return null
+
+            val timeField =
+                sysObject.javaClass
+                    .declaredFields
+                    .firstOrNull {
+                        it.name.equals(
+                            propertyName,
+                            ignoreCase = true
+                        )
+                    }
+                    ?: return null
+
+            timeField.isAccessible =
+                true
+
+            val value =
+                timeField.get(sysObject)
+
+            when (value) {
+
+                is Long ->
+                    value
+
+                is Int ->
+                    value.toLong()
+
+                is Number ->
+                    value.toLong()
+
+                else ->
+                    null
+            }
+
+        } catch (
+            _: Exception
+        ) {
+
+            null
+        }
+    }
+
+
+    // =========================================================
+    // STOP ALL ANIMATIONS
+    // =========================================================
+
+    private fun stopAllWeatherAnimations() {
+
+        stopRainAnimation()
+        stopSnowAnimation()
+        stopCloudAnimation()
+        stopSunAnimation()
+        stopMistAnimation()
+        stopMoonAnimation()
+        stopLightningAnimation()
+
+        binding.ivWeatherIcon.alpha =
+            1.0f
+
+        binding.ivWeatherIcon.scaleX =
+            1.0f
+
+        binding.ivWeatherIcon.scaleY =
+            1.0f
+
+        binding.ivWeatherIcon.translationX =
+            0f
+
+        binding.ivWeatherIcon.rotation =
+            0f
+
+        currentEffect =
+            ""
+    }
+
+
+    // =========================================================
+    // FORECAST RECYCLER VIEW
+    // =========================================================
 
     private fun setupForecastRecyclerView() {
 
         binding.rvForecast.apply {
 
-            layoutManager = LinearLayoutManager(
-                this@MainActivity,
-                LinearLayoutManager.HORIZONTAL,
-                false
+            layoutManager =
+                LinearLayoutManager(
+                    this@MainActivity,
+                    LinearLayoutManager.HORIZONTAL,
+                    false
+                )
+
+            adapter =
+                forecastAdapter
+
+            setHasFixedSize(
+                true
             )
-
-            adapter = forecastAdapter
-
-            setHasFixedSize(true)
         }
     }
+
+
+    // =========================================================
+    // FAVORITES RECYCLER VIEW
+    // =========================================================
 
     private fun setupFavoritesRecyclerView() {
 
-        favoriteAdapter = FavoriteAdapter(
-            onCityClick = { city ->
+        favoriteAdapter =
+            FavoriteAdapter(
+                onCityClick = { city ->
 
-                binding.etCity.setText(city)
+                    binding.etCity.setText(
+                        city
+                    )
 
-                viewModel.getWeather(city)
-            }
-        )
+                    viewModel.getWeather(
+                        city
+                    )
+                }
+            )
 
         binding.rvFavorites.apply {
 
-            layoutManager = LinearLayoutManager(
-                this@MainActivity,
-                LinearLayoutManager.HORIZONTAL,
-                false
+            layoutManager =
+                LinearLayoutManager(
+                    this@MainActivity,
+                    LinearLayoutManager.HORIZONTAL,
+                    false
+                )
+
+            adapter =
+                favoriteAdapter
+
+            setHasFixedSize(
+                true
             )
 
-            adapter = favoriteAdapter
-
-            setHasFixedSize(true)
-
-            isNestedScrollingEnabled = false
+            isNestedScrollingEnabled =
+                false
         }
     }
+
+
+    // =========================================================
+    // FAVORITES
+    // =========================================================
 
     private fun loadFavorites() {
 
-        val favorites = favoritesManager.getFavorites()
+        val favorites =
+            favoritesManager.getFavorites()
 
-        favoriteAdapter.submitList(favorites)
+        favoriteAdapter.submitList(
+            favorites
+        )
 
         if (favorites.isEmpty()) {
 
-            binding.tvFavoritesTitle.visibility = View.GONE
-            binding.rvFavorites.visibility = View.GONE
+            binding.tvFavoritesTitle.visibility =
+                View.GONE
+
+            binding.rvFavorites.visibility =
+                View.GONE
 
         } else {
 
-            binding.tvFavoritesTitle.visibility = View.VISIBLE
-            binding.rvFavorites.visibility = View.VISIBLE
+            binding.tvFavoritesTitle.visibility =
+                View.VISIBLE
+
+            binding.rvFavorites.visibility =
+                View.VISIBLE
         }
     }
 
-    private fun updateFavoriteButton(city: String) {
 
-        if (favoritesManager.isFavorite(city)) {
+    private fun updateFavoriteButton(
+        city: String
+    ) {
+
+        if (
+            favoritesManager.isFavorite(city)
+        ) {
 
             binding.btnFavorite.setImageResource(
                 R.drawable.ic_star_filled
             )
 
-            binding.btnFavorite.alpha = 1.0f
+            binding.btnFavorite.alpha =
+                1.0f
 
             binding.btnFavorite.contentDescription =
                 "Remove from favorites"
@@ -338,30 +1700,42 @@ class MainActivity : AppCompatActivity() {
                 R.drawable.ic_star_outline
             )
 
-            binding.btnFavorite.alpha = 0.55f
+            binding.btnFavorite.alpha =
+                0.55f
 
             binding.btnFavorite.contentDescription =
                 "Add to favorites"
         }
     }
 
+
+    // =========================================================
+    // LOCATION
+    // =========================================================
+
     private fun requestLocationPermission() {
 
-        binding.tvError.text = ""
+        binding.tvError.text =
+            ""
 
         val fineGranted =
             ContextCompat.checkSelfPermission(
                 this,
                 Manifest.permission.ACCESS_FINE_LOCATION
-            ) == PackageManager.PERMISSION_GRANTED
+            ) ==
+                    PackageManager.PERMISSION_GRANTED
 
         val coarseGranted =
             ContextCompat.checkSelfPermission(
                 this,
                 Manifest.permission.ACCESS_COARSE_LOCATION
-            ) == PackageManager.PERMISSION_GRANTED
+            ) ==
+                    PackageManager.PERMISSION_GRANTED
 
-        if (fineGranted || coarseGranted) {
+        if (
+            fineGranted ||
+            coarseGranted
+        ) {
 
             getUserLocation()
 
@@ -376,19 +1750,24 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+
     private fun getUserLocation() {
 
         lifecycleScope.launch {
 
-            binding.progressBar.visibility = View.VISIBLE
-            binding.tvError.text = ""
+            binding.progressBar.visibility =
+                View.VISIBLE
+
+            binding.tvError.text =
+                ""
 
             val location =
                 locationProvider.getCurrentLocation()
 
             if (location == null) {
 
-                binding.progressBar.visibility = View.GONE
+                binding.progressBar.visibility =
+                    View.GONE
 
                 binding.tvError.text =
                     "Unable to determine your current location"
@@ -398,17 +1777,24 @@ class MainActivity : AppCompatActivity() {
 
             val city =
                 locationProvider.getCityName(
-                    latitude = location.latitude,
-                    longitude = location.longitude
+                    latitude =
+                        location.latitude,
+                    longitude =
+                        location.longitude
                 )
 
-            binding.progressBar.visibility = View.GONE
+            binding.progressBar.visibility =
+                View.GONE
 
             if (city != null) {
 
-                binding.etCity.setText(city)
+                binding.etCity.setText(
+                    city
+                )
 
-                viewModel.getWeather(city)
+                viewModel.getWeather(
+                    city
+                )
 
             } else {
 
@@ -416,5 +1802,17 @@ class MainActivity : AppCompatActivity() {
                     "Unable to determine your city"
             }
         }
+    }
+
+
+    // =========================================================
+    // CLEANUP
+    // =========================================================
+
+    override fun onDestroy() {
+
+        stopAllWeatherAnimations()
+
+        super.onDestroy()
     }
 }
