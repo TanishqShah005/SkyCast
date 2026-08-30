@@ -93,6 +93,28 @@
             android:gravity="center"
             android:textSize="15sp" />
 
+        <!-- Favorite Cities -->
+
+        <TextView
+            android:id="@+id/tvFavoritesTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="Favorite Cities"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvFavorites"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:clipToPadding="false"
+            android:overScrollMode="never"
+            android:paddingEnd="4dp"
+            android:visibility="gone" />
+
         <!-- Weather Card -->
 
         <com.google.android.material.card.MaterialCardView
@@ -111,75 +133,100 @@
                 android:orientation="vertical"
                 android:padding="24dp">
 
-                <!-- Header -->
+                <!-- Weather Card Header -->
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                    android:orientation="vertical">
+
+                    <!-- Current Weather + Favorite -->
 
                     <LinearLayout
-                        android:layout_width="0dp"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
 
                         <TextView
-                            android:layout_width="wrap_content"
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
+                            android:layout_weight="1"
                             android:alpha="0.8"
                             android:text="CURRENT WEATHER"
                             android:textColor="@android:color/white"
                             android:textSize="11sp"
                             android:textStyle="bold" />
 
-                        <TextView
-                            android:id="@+id/tvCity"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:text="Cairo"
-                            android:textColor="@android:color/white"
-                            android:textSize="26sp"
-                            android:textStyle="bold" />
+                        <ImageButton
+                            android:id="@+id/btnFavorite"
+                            android:layout_width="32dp"
+                            android:layout_height="32dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="Add to favorites"
+                            android:padding="6dp"
+                            android:src="@drawable/ic_star_outline"
+                            app:tint="@android:color/white" />
 
                     </LinearLayout>
 
-                    <ImageView
-                        android:id="@+id/ivWeatherIcon"
-                        android:layout_width="92dp"
-                        android:layout_height="92dp"
-                        android:contentDescription="Current weather"
-                        android:scaleType="centerInside" />
+                    <!-- City Name -->
+
+                    <TextView
+                        android:id="@+id/tvCity"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="0dp"
+                        android:text="Cairo"
+                        android:textColor="@android:color/white"
+                        android:textSize="32sp"
+                        android:textStyle="bold" />
 
                 </LinearLayout>
 
-                <!-- Main Temperature -->
+                <!-- Weather Icon + Temperature + Condition -->
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
+                    android:layout_marginTop="0dp"
+                    android:gravity="center_horizontal"
                     android:orientation="vertical">
+
+                    <!-- Weather Icon -->
+
+                    <ImageView
+                        android:id="@+id/ivWeatherIcon"
+                        android:layout_width="140dp"
+                        android:layout_height="140dp"
+                        android:layout_marginTop="-8dp"
+                        android:layout_marginBottom="-14dp"
+                        android:contentDescription="Current weather"
+                        android:scaleType="centerInside"
+                        android:padding="0dp" />
+
+                    <!-- Temperature -->
 
                     <TextView
                         android:id="@+id/tvTemperature"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="0dp"
                         android:text="28°"
                         android:textColor="@android:color/white"
-                        android:textSize="62sp"
+                        android:textSize="58sp"
                         android:textStyle="bold" />
+
+                    <!-- Condition -->
 
                     <TextView
                         android:id="@+id/tvCondition"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="-5dp"
-                        android:text="Clear sky"
+                        android:layout_marginTop="-4dp"
+                        android:text="Sunny"
                         android:textColor="@android:color/white"
-                        android:textSize="19sp" />
+                        android:textSize="18sp" />
 
                 </LinearLayout>
 
@@ -188,7 +235,7 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="24dp"
+                    android:layout_marginTop="16dp"
                     android:orientation="horizontal">
 
                     <!-- Humidity -->
