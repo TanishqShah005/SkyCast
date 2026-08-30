@@ -2,12 +2,14 @@ package com.example.skycast.data.repository
 
 import com.example.skycast.BuildConfig
 import com.example.skycast.data.api.RetrofitInstance
+import com.example.skycast.data.api.RetrofitInstance.api
+import com.example.skycast.data.model.ForecastResponse
 import retrofit2.HttpException
 import java.io.IOException
 
 class WeatherRepository {
 
-    private val weatherApi = RetrofitInstance.api
+    private val weatherApi = api
     private val geocodingApi = RetrofitInstance.geocodingApi
 
     suspend fun getCurrentWeather(
@@ -48,6 +50,52 @@ class WeatherRepository {
 
                 else ->
                     "Unable to fetch weather data"
+            }
+
+            WeatherResult.Error(message)
+
+        } catch (e: IOException) {
+
+            WeatherResult.Error(
+                "Please check your internet connection"
+            )
+
+        } catch (e: Exception) {
+
+            WeatherResult.Error(
+                "Something went wrong. Please try again."
+            )
+        }
+    }
+
+    suspend fun getForecast(
+        city: String
+    ): WeatherResult {
+
+        return try {
+
+            val response = api.getForecast(
+                city = city,
+                apiKey = BuildConfig.OPENWEATHER_API_KEY
+            )
+
+            WeatherResult.ForecastSuccess(response)
+
+        } catch (e: HttpException) {
+
+            val message = when (e.code()) {
+
+                401 -> "Invalid API key"
+
+                404 -> "City not found"
+
+                429 -> "Too many requests. Please try again later."
+
+                in 500..599 ->
+                    "Weather service is temporarily unavailable"
+
+                else ->
+                    "Unable to fetch forecast data"
             }
 
             WeatherResult.Error(message)

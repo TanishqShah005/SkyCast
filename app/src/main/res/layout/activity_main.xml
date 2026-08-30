@@ -311,6 +311,28 @@
 
         </com.google.android.material.card.MaterialCardView>
 
+        <!-- 5-Day Forecast -->
+
+        <TextView
+            android:id="@+id/tvForecastTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="5-Day Forecast"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvForecast"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:clipToPadding="false"
+            android:overScrollMode="never"
+            android:paddingEnd="4dp"
+            android:visibility="gone" />
+
     </LinearLayout>
 
 </ScrollView>

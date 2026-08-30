@@ -5,6 +5,7 @@ import android.view.View
 import android.view.inputmethod.EditorInfo
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.skycast.data.mapper.WeatherIconMapper
 import com.example.skycast.data.mapper.WeatherThemeMapper
 import com.example.skycast.data.model.WeatherResponse
@@ -13,6 +14,8 @@ import com.example.skycast.databinding.ActivityMainBinding
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
+
+    private val forecastAdapter = ForecastAdapter()
 
     private val viewModel: WeatherViewModel by viewModels()
 
@@ -24,6 +27,7 @@ class MainActivity : AppCompatActivity() {
 
         setupListeners()
         observeUiState()
+        setupForecastRecyclerView()
     }
 
     private fun setupListeners() {
@@ -70,7 +74,8 @@ class MainActivity : AppCompatActivity() {
 
                 is WeatherUiState.Success -> handleSuccessState(
                     weather = state.weather,
-                    searchedCity = state.searchedCity
+                    searchedCity = state.searchedCity,
+                    forecast = state.forecast
                 )
 
                 is WeatherUiState.Error -> handleErrorState(state)
@@ -89,11 +94,14 @@ class MainActivity : AppCompatActivity() {
         binding.tvError.text = ""
 
         binding.weatherCard.visibility = View.GONE
+        binding.tvForecastTitle.visibility = View.GONE
+        binding.rvForecast.visibility = View.GONE
     }
 
     private fun handleSuccessState(
         weather: WeatherResponse,
-        searchedCity: String
+        searchedCity: String,
+        forecast: List<com.example.skycast.data.model.ForecastDay>
     ) {
 
         binding.progressBar.visibility = View.GONE
@@ -138,6 +146,19 @@ class MainActivity : AppCompatActivity() {
                 backgroundResource
             )
         }
+
+        if (forecast.isNotEmpty()) {
+
+            binding.tvForecastTitle.visibility = View.VISIBLE
+            binding.rvForecast.visibility = View.VISIBLE
+
+            forecastAdapter.submitList(forecast)
+
+        } else {
+
+            binding.tvForecastTitle.visibility = View.GONE
+            binding.rvForecast.visibility = View.GONE
+        }
     }
 
     private fun handleErrorState(state: WeatherUiState.Error) {
@@ -145,5 +166,24 @@ class MainActivity : AppCompatActivity() {
         binding.btnGetWeather.isEnabled = true
         binding.weatherCard.visibility = View.GONE
         binding.tvError.text = state.message
+
+        binding.tvForecastTitle.visibility = View.GONE
+        binding.rvForecast.visibility = View.GONE
+    }
+
+    private fun setupForecastRecyclerView() {
+
+        binding.rvForecast.apply {
+
+            layoutManager = LinearLayoutManager(
+                this@MainActivity,
+                LinearLayoutManager.HORIZONTAL,
+                false
+            )
+
+            adapter = forecastAdapter
+
+            setHasFixedSize(true)
+        }
     }
 }
