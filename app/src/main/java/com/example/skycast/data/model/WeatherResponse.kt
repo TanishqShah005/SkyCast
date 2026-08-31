@@ -4,7 +4,11 @@ data class WeatherResponse(
     val coord: Coordinates,
     val name: String,
     val main: MainWeather,
-    val weather: List<Weather>
+    val weather: List<Weather>,
+    val wind: Wind,
+    val visibility: Int,
+    val clouds: Clouds,
+    val sys: SystemWeather
 )
 
 data class Coordinates(
@@ -15,11 +19,26 @@ data class Coordinates(
 data class MainWeather(
     val temp: Double,
     val feels_like: Double,
-    val humidity: Int
+    val humidity: Int,
+    val pressure: Int
 )
 
 data class Weather(
     val main: String,
     val description: String,
     val icon: String
+)
+
+data class Wind(
+    val speed: Double,
+    val deg: Int
+)
+
+data class Clouds(
+    val all: Int
+)
+
+data class SystemWeather(
+    val sunrise: Long,
+    val sunset: Long
 )

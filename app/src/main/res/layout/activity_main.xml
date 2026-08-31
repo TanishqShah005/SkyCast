@@ -12,7 +12,9 @@
         android:orientation="vertical"
         android:padding="24dp">
 
-        <!-- Header -->
+        <!-- ================================================= -->
+        <!-- HEADER -->
+        <!-- ================================================= -->
 
         <TextView
             android:id="@+id/tvTitle"
@@ -31,7 +33,9 @@
             android:text="Real-Time Weather Intelligence"
             android:textSize="15sp" />
 
-        <!-- Search Section -->
+        <!-- ================================================= -->
+        <!-- SEARCH -->
+        <!-- ================================================= -->
 
         <TextView
             android:id="@+id/tvSearchLabel"
@@ -52,9 +56,9 @@
             app:boxCornerRadiusBottomStart="18dp"
             app:boxCornerRadiusTopEnd="18dp"
             app:boxCornerRadiusTopStart="18dp"
+            app:endIconContentDescription="Use my location"
             app:endIconDrawable="@drawable/ic_location_slim"
-            app:endIconMode="custom"
-            app:endIconContentDescription="Use my location">
+            app:endIconMode="custom">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etCity"
@@ -93,7 +97,9 @@
             android:gravity="center"
             android:textSize="15sp" />
 
-        <!-- Favorite Cities -->
+        <!-- ================================================= -->
+        <!-- FAVORITE CITIES -->
+        <!-- ================================================= -->
 
         <TextView
             android:id="@+id/tvFavoritesTitle"
@@ -115,7 +121,9 @@
             android:paddingEnd="4dp"
             android:visibility="gone" />
 
-        <!-- Weather Card -->
+        <!-- ================================================= -->
+        <!-- WEATHER CARD -->
+        <!-- ================================================= -->
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/weatherCard"
@@ -127,13 +135,21 @@
             app:cardElevation="8dp"
             app:strokeWidth="0dp">
 
+            <!--
+                FrameLayout is important here.
+
+                The weather content and rainOverlay are siblings,
+                allowing rain/snow/lightning to appear ON TOP of
+                the weather card without affecting its layout.
+            -->
+
             <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:clipChildren="true"
-                android:clipToPadding="true">
+                android:layout_height="wrap_content">
 
-                <!-- Weather Card Content -->
+                <!-- ================================================= -->
+                <!-- WEATHER CARD CONTENT -->
+                <!-- ================================================= -->
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -192,7 +208,9 @@
 
                     </LinearLayout>
 
-                    <!-- Weather Icon + Temperature + Condition -->
+                    <!-- ================================================= -->
+                    <!-- WEATHER ICON + TEMPERATURE -->
+                    <!-- ================================================= -->
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -210,8 +228,8 @@
                             android:layout_marginTop="-8dp"
                             android:layout_marginBottom="-14dp"
                             android:contentDescription="Current weather"
-                            android:scaleType="centerInside"
-                            android:padding="0dp" />
+                            android:padding="0dp"
+                            android:scaleType="centerInside" />
 
                         <!-- Temperature -->
 
@@ -238,7 +256,9 @@
 
                     </LinearLayout>
 
-                    <!-- Statistics -->
+                    <!-- ================================================= -->
+                    <!-- STATISTICS -->
+                    <!-- ================================================= -->
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -251,8 +271,8 @@
                         <com.google.android.material.card.MaterialCardView
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1"
                             android:layout_marginEnd="6dp"
+                            android:layout_weight="1"
                             app:cardBackgroundColor="#33000000"
                             app:cardCornerRadius="18dp"
                             app:cardElevation="0dp"
@@ -308,8 +328,8 @@
                         <com.google.android.material.card.MaterialCardView
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1"
                             android:layout_marginStart="6dp"
+                            android:layout_weight="1"
                             app:cardBackgroundColor="#33000000"
                             app:cardCornerRadius="18dp"
                             app:cardElevation="0dp"
@@ -364,21 +384,258 @@
 
                 </LinearLayout>
 
-                <!-- Rain Animation Overlay -->
+                <!-- ================================================= -->
+                <!-- WEATHER ANIMATION OVERLAY -->
+                <!-- ================================================= -->
 
                 <FrameLayout
                     android:id="@+id/rainOverlay"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:visibility="gone"
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
                     android:clickable="false"
-                    android:focusable="false" />
+                    android:focusable="false"
+                    android:visibility="gone" />
 
             </FrameLayout>
 
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- 5-Day Forecast -->
+
+        <!-- ================================================= -->
+        <!-- WEATHER DETAILS - FEATURE 6 -->
+        <!-- ================================================= -->
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/weatherDetailsCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:visibility="gone"
+            app:cardCornerRadius="24dp"
+            app:cardElevation="4dp"
+            app:strokeWidth="0dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <TextView
+                    android:id="@+id/tvWeatherDetailsTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Weather Details"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <!-- Row 1 -->
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:orientation="horizontal">
+
+                    <!-- Wind -->
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="💨 Wind"
+                            android:textSize="14sp" />
+
+                        <TextView
+                            android:id="@+id/tvWindSpeed"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="5.2 m/s"
+                            android:textSize="18sp"
+                            android:textStyle="bold" />
+
+                    </LinearLayout>
+
+                    <!-- Wind Direction -->
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="🧭 Direction"
+                            android:textSize="14sp" />
+
+                        <TextView
+                            android:id="@+id/tvWindDirection"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="NW"
+                            android:textSize="18sp"
+                            android:textStyle="bold" />
+
+                    </LinearLayout>
+
+                </LinearLayout>
+
+                <!-- Divider -->
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="16dp"
+                    android:alpha="0.12"
+                    android:background="?android:attr/textColorPrimary" />
+
+                <!-- Row 2 -->
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:orientation="horizontal">
+
+                    <!-- Pressure -->
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="🔽 Pressure"
+                            android:textSize="14sp" />
+
+                        <TextView
+                            android:id="@+id/tvPressure"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="1013 hPa"
+                            android:textSize="18sp"
+                            android:textStyle="bold" />
+
+                    </LinearLayout>
+
+                    <!-- Visibility -->
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="👁 Visibility"
+                            android:textSize="14sp" />
+
+                        <TextView
+                            android:id="@+id/tvVisibility"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="10.0 km"
+                            android:textSize="18sp"
+                            android:textStyle="bold" />
+
+                    </LinearLayout>
+
+                </LinearLayout>
+
+                <!-- Divider -->
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="16dp"
+                    android:alpha="0.12"
+                    android:background="?android:attr/textColorPrimary" />
+
+                <!-- Row 3 -->
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:orientation="horizontal">
+
+                    <!-- Clouds -->
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="☁ Clouds"
+                            android:textSize="14sp" />
+
+                        <TextView
+                            android:id="@+id/tvClouds"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="42%"
+                            android:textSize="18sp"
+                            android:textStyle="bold" />
+
+                    </LinearLayout>
+
+                    <!-- Dew Point -->
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="💧 Dew Point"
+                            android:textSize="14sp" />
+
+                        <TextView
+                            android:id="@+id/tvDewPoint"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="18°C"
+                            android:textSize="18sp"
+                            android:textStyle="bold" />
+
+                    </LinearLayout>
+
+                </LinearLayout>
+
+            </LinearLayout>
+
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- ================================================= -->
+        <!-- 5-DAY FORECAST -->
+        <!-- ================================================= -->
 
         <TextView
             android:id="@+id/tvForecastTitle"

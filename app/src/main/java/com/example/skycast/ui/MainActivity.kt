@@ -22,10 +22,13 @@ import com.example.skycast.data.local.FavoritesManager
 import com.example.skycast.data.location.LocationProvider
 import com.example.skycast.data.mapper.WeatherIconMapper
 import com.example.skycast.data.mapper.WeatherThemeMapper
+import com.example.skycast.data.model.ForecastDay
 import com.example.skycast.data.model.WeatherResponse
 import com.example.skycast.databinding.ActivityMainBinding
 import kotlinx.coroutines.launch
 import kotlin.math.abs
+import kotlin.math.exp
+import kotlin.math.ln
 
 
 class MainActivity : AppCompatActivity() {
@@ -261,6 +264,9 @@ class MainActivity : AppCompatActivity() {
 
         binding.btnGetWeather.isEnabled =
             true
+
+        binding.weatherDetailsCard.visibility =
+            View.GONE
     }
 
 
@@ -275,6 +281,9 @@ class MainActivity : AppCompatActivity() {
         binding.tvError.text = ""
 
         binding.weatherCard.visibility =
+            View.GONE
+
+        binding.weatherDetailsCard.visibility =
             View.GONE
 
         binding.tvForecastTitle.visibility =
@@ -294,7 +303,7 @@ class MainActivity : AppCompatActivity() {
     private fun handleSuccessState(
         weather: WeatherResponse,
         searchedCity: String,
-        forecast: List<com.example.skycast.data.model.ForecastDay>
+        forecast: List<ForecastDay>
     ) {
 
         binding.progressBar.visibility =
@@ -391,13 +400,21 @@ class MainActivity : AppCompatActivity() {
             )
 
 
-            // Start weather animation
-
             startWeatherAnimation(
                 iconCode = it.icon,
                 weather = weather
             )
         }
+
+
+        // =====================================================
+        // FEATURE 6
+        // DETAILED WEATHER INFORMATION
+        // =====================================================
+
+        updateWeatherDetails(
+            weather
+        )
 
 
         // -----------------------------------------------------
@@ -428,6 +445,179 @@ class MainActivity : AppCompatActivity() {
 
 
     // =========================================================
+    // FEATURE 6
+    // WEATHER DETAILS
+    // =========================================================
+
+    private fun updateWeatherDetails(
+        weather: WeatherResponse
+    ) {
+
+        // -----------------------------------------------------
+        // Wind Speed
+        // OpenWeather metric units = metres per second
+        // -----------------------------------------------------
+
+        binding.tvWindSpeed.text =
+            "${formatDecimal(weather.wind.speed)} m/s"
+
+
+        // -----------------------------------------------------
+        // Wind Direction
+        // Convert degrees into compass direction
+        // -----------------------------------------------------
+
+        binding.tvWindDirection.text =
+            getWindDirection(
+                weather.wind.deg
+            )
+
+
+        // -----------------------------------------------------
+        // Atmospheric Pressure
+        // -----------------------------------------------------
+
+        binding.tvPressure.text =
+            "${weather.main.pressure} hPa"
+
+
+        // -----------------------------------------------------
+        // Visibility
+        // OpenWeather visibility is metres
+        // Convert to kilometres
+        // -----------------------------------------------------
+
+        val visibilityKm =
+            weather.visibility / 1000.0
+
+        binding.tvVisibility.text =
+            "${formatDecimal(visibilityKm)} km"
+
+
+        // -----------------------------------------------------
+        // Cloud Percentage
+        // -----------------------------------------------------
+
+        binding.tvClouds.text =
+            "${weather.clouds.all}%"
+
+
+        // -----------------------------------------------------
+        // Dew Point
+        // Calculated from temperature + relative humidity
+        // -----------------------------------------------------
+
+        val dewPoint =
+            calculateDewPoint(
+                temperatureCelsius =
+                    weather.main.temp,
+                relativeHumidity =
+                    weather.main.humidity
+            )
+
+        binding.tvDewPoint.text =
+            "${formatDecimal(dewPoint)}°C"
+
+
+        // -----------------------------------------------------
+        // Show Feature 6 card
+        // -----------------------------------------------------
+
+        binding.weatherDetailsCard.visibility =
+            View.VISIBLE
+    }
+
+
+    // =========================================================
+    // FEATURE 6
+    // WIND DIRECTION
+    // =========================================================
+
+    private fun getWindDirection(
+        degrees: Int
+    ): String {
+
+        val normalized =
+            ((degrees % 360) + 360) % 360
+
+        return when {
+
+            normalized >= 337.5 ||
+                    normalized < 22.5 ->
+                "N"
+
+            normalized < 67.5 ->
+                "NE"
+
+            normalized < 112.5 ->
+                "E"
+
+            normalized < 157.5 ->
+                "SE"
+
+            normalized < 202.5 ->
+                "S"
+
+            normalized < 247.5 ->
+                "SW"
+
+            normalized < 292.5 ->
+                "W"
+
+            else ->
+                "NW"
+        }
+    }
+
+
+    // =========================================================
+    // FEATURE 6
+    // DEW POINT CALCULATION
+    // =========================================================
+
+    private fun calculateDewPoint(
+        temperatureCelsius: Double,
+        relativeHumidity: Int
+    ): Double {
+
+        val humidity =
+            relativeHumidity
+                .coerceIn(1, 100)
+                .toDouble()
+
+        val a =
+            17.27
+
+        val b =
+            237.7
+
+        val gamma =
+            (a * temperatureCelsius) /
+                    (b + temperatureCelsius) +
+                    ln(humidity / 100.0)
+
+        return (b * gamma) /
+                (a - gamma)
+    }
+
+
+    // =========================================================
+    // DECIMAL FORMATTER
+    // =========================================================
+
+    private fun formatDecimal(
+        value: Double
+    ): String {
+
+        return String.format(
+            java.util.Locale.US,
+            "%.1f",
+            value
+        )
+    }
+
+
+    // =========================================================
     // ERROR
     // =========================================================
 
@@ -442,6 +632,9 @@ class MainActivity : AppCompatActivity() {
             true
 
         binding.weatherCard.visibility =
+            View.GONE
+
+        binding.weatherDetailsCard.visibility =
             View.GONE
 
         binding.tvError.text =
@@ -915,7 +1108,7 @@ class MainActivity : AppCompatActivity() {
 
 
     // =========================================================
-    // ☀️ ROTATING SUN
+    // ROTATING SUN
     // =========================================================
 
     private fun startSunRotationAnimation() {
@@ -961,7 +1154,6 @@ class MainActivity : AppCompatActivity() {
             rotationAnimator
         )
 
-
         rotationAnimator.start()
     }
 
@@ -974,7 +1166,6 @@ class MainActivity : AppCompatActivity() {
 
         stopSunAnimation()
 
-        // Very subtle breathing
         val scaleX =
             ObjectAnimator.ofFloat(
                 binding.ivWeatherIcon,
@@ -1009,7 +1200,8 @@ class MainActivity : AppCompatActivity() {
 
         sunAnimators.forEach { animator ->
 
-            animator.duration = 5000L
+            animator.duration =
+                5000L
 
             animator.repeatMode =
                 ObjectAnimator.REVERSE
