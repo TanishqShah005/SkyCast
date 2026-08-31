@@ -633,6 +633,32 @@
 
         </com.google.android.material.card.MaterialCardView>
 
+
+        <!-- ================================================= -->
+        <!-- HOURLY FORECAST - FEATURE 7 -->
+        <!-- ================================================= -->
+
+        <TextView
+            android:id="@+id/tvHourlyForecastTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="Hourly Forecast"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvHourlyForecast"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:clipToPadding="false"
+            android:overScrollMode="never"
+            android:paddingEnd="4dp"
+            android:visibility="gone" />
+
+
         <!-- ================================================= -->
         <!-- 5-DAY FORECAST -->
         <!-- ================================================= -->

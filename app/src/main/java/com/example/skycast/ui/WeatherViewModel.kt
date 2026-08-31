@@ -80,6 +80,11 @@ class WeatherViewModel : ViewModel() {
                             result.data
                         )
 
+                    val hourlyForecast =
+                        ForecastMapper.mapToHourlyForecast(
+                            result.data
+                        )
+
                     val currentState =
                         _uiState.value
 
@@ -87,7 +92,8 @@ class WeatherViewModel : ViewModel() {
 
                         _uiState.value =
                             currentState.copy(
-                                forecast = dailyForecast
+                                forecast = dailyForecast,
+                                hourlyForecast = hourlyForecast
                             )
                     }
                 }

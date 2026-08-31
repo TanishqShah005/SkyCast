@@ -23,27 +23,46 @@ import com.example.skycast.data.location.LocationProvider
 import com.example.skycast.data.mapper.WeatherIconMapper
 import com.example.skycast.data.mapper.WeatherThemeMapper
 import com.example.skycast.data.model.ForecastDay
+import com.example.skycast.data.model.HourlyForecast
 import com.example.skycast.data.model.WeatherResponse
 import com.example.skycast.databinding.ActivityMainBinding
 import kotlinx.coroutines.launch
 import kotlin.math.abs
-import kotlin.math.exp
-import kotlin.math.ln
 
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
 
-    private val forecastAdapter = ForecastAdapter()
+    // =========================================================
+    // FORECAST ADAPTERS
+    // =========================================================
+
+    private val forecastAdapter =
+        ForecastAdapter()
+
+    private val hourlyForecastAdapter =
+        HourlyForecastAdapter()
+
+    // =========================================================
+    // FAVORITES
+    // =========================================================
 
     private lateinit var favoriteAdapter: FavoriteAdapter
+
     private lateinit var favoritesManager: FavoritesManager
+
+    // =========================================================
+    // VIEW MODEL
+    // =========================================================
 
     private val viewModel: WeatherViewModel by viewModels()
 
-    private lateinit var locationProvider: LocationProvider
+    // =========================================================
+    // LOCATION
+    // =========================================================
 
+    private lateinit var locationProvider: LocationProvider
 
     // =========================================================
     // WEATHER ANIMATION CONTROLLERS
@@ -67,10 +86,10 @@ class MainActivity : AppCompatActivity() {
     private val moonAnimators =
         mutableListOf<ObjectAnimator>()
 
-    private var lightningAnimator: ObjectAnimator? = null
+    private var lightningAnimator:
+            ObjectAnimator? = null
 
     private var currentEffect: String = ""
-
 
     // =========================================================
     // LOCATION PERMISSION
@@ -91,7 +110,10 @@ class MainActivity : AppCompatActivity() {
                     Manifest.permission.ACCESS_COARSE_LOCATION
                 ] == true
 
-            if (fineLocationGranted || coarseLocationGranted) {
+            if (
+                fineLocationGranted ||
+                coarseLocationGranted
+            ) {
 
                 getUserLocation()
 
@@ -102,12 +124,14 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-
     // =========================================================
     // ON CREATE
     // =========================================================
 
-    override fun onCreate(savedInstanceState: Bundle?) {
+    override fun onCreate(
+        savedInstanceState: Bundle?
+    ) {
+
         super.onCreate(savedInstanceState)
 
         binding =
@@ -122,12 +146,17 @@ class MainActivity : AppCompatActivity() {
             FavoritesManager(this)
 
         setupListeners()
+
         observeUiState()
+
+        setupHourlyForecastRecyclerView()
+
         setupForecastRecyclerView()
+
         setupFavoritesRecyclerView()
+
         loadFavorites()
     }
-
 
     // =========================================================
     // LISTENERS
@@ -135,16 +164,18 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupListeners() {
 
-        binding.etCity.setOnFocusChangeListener { _, hasFocus ->
+        binding.etCity.setOnFocusChangeListener {
+                _,
+                hasFocus ->
 
             if (
                 hasFocus &&
                 binding.etCity.text?.isNotEmpty() == true
             ) {
+
                 binding.etCity.selectAll()
             }
         }
-
 
         binding.etCity.setOnEditorActionListener {
                 _,
@@ -172,7 +203,6 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-
         binding.btnGetWeather.setOnClickListener {
 
             val city =
@@ -184,12 +214,10 @@ class MainActivity : AppCompatActivity() {
             viewModel.getWeather(city)
         }
 
-
         binding.cityInputLayout.setEndIconOnClickListener {
 
             requestLocationPermission()
         }
-
 
         // =====================================================
         // FAVORITE CURRENT CITY
@@ -207,7 +235,6 @@ class MainActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-
             if (
                 favoritesManager.isFavorite(city)
             ) {
@@ -224,7 +251,6 @@ class MainActivity : AppCompatActivity() {
             updateFavoriteButton(city)
         }
     }
-
 
     // =========================================================
     // UI STATE
@@ -247,7 +273,9 @@ class MainActivity : AppCompatActivity() {
                     handleSuccessState(
                         weather = state.weather,
                         searchedCity = state.searchedCity,
-                        forecast = state.forecast
+                        forecast = state.forecast,
+                        hourlyForecast =
+                            state.hourlyForecast
                     )
 
                 is WeatherUiState.Error ->
@@ -256,6 +284,9 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    // =========================================================
+    // IDLE
+    // =========================================================
 
     private fun handleIdleState() {
 
@@ -264,11 +295,11 @@ class MainActivity : AppCompatActivity() {
 
         binding.btnGetWeather.isEnabled =
             true
-
-        binding.weatherDetailsCard.visibility =
-            View.GONE
     }
 
+    // =========================================================
+    // LOADING
+    // =========================================================
 
     private fun handleLoadingState() {
 
@@ -278,12 +309,19 @@ class MainActivity : AppCompatActivity() {
         binding.btnGetWeather.isEnabled =
             false
 
-        binding.tvError.text = ""
+        binding.tvError.text =
+            ""
 
         binding.weatherCard.visibility =
             View.GONE
 
         binding.weatherDetailsCard.visibility =
+            View.GONE
+
+        binding.tvHourlyForecastTitle.visibility =
+            View.GONE
+
+        binding.rvHourlyForecast.visibility =
             View.GONE
 
         binding.tvForecastTitle.visibility =
@@ -295,7 +333,6 @@ class MainActivity : AppCompatActivity() {
         stopAllWeatherAnimations()
     }
 
-
     // =========================================================
     // SUCCESS
     // =========================================================
@@ -303,7 +340,8 @@ class MainActivity : AppCompatActivity() {
     private fun handleSuccessState(
         weather: WeatherResponse,
         searchedCity: String,
-        forecast: List<ForecastDay>
+        forecast: List<ForecastDay>,
+        hourlyForecast: List<HourlyForecast>
     ) {
 
         binding.progressBar.visibility =
@@ -312,44 +350,40 @@ class MainActivity : AppCompatActivity() {
         binding.btnGetWeather.isEnabled =
             true
 
-        binding.tvError.text = ""
+        binding.tvError.text =
+            ""
 
         binding.weatherCard.visibility =
             View.VISIBLE
 
-
-        // -----------------------------------------------------
+        // =====================================================
         // CITY
-        // -----------------------------------------------------
+        // =====================================================
 
         binding.tvCity.text =
             searchedCity
 
-
-        // -----------------------------------------------------
+        // =====================================================
         // FAVORITE BUTTON
-        // -----------------------------------------------------
+        // =====================================================
 
         updateFavoriteButton(
             searchedCity
         )
 
-
-        // -----------------------------------------------------
+        // =====================================================
         // TEMPERATURE
-        // -----------------------------------------------------
+        // =====================================================
 
         binding.tvTemperature.text =
             "${weather.main.temp.toInt()}°"
 
-
-        // -----------------------------------------------------
+        // =====================================================
         // WEATHER CONDITION
-        // -----------------------------------------------------
+        // =====================================================
 
         val weatherCondition =
             weather.weather.firstOrNull()
-
 
         binding.tvCondition.text =
             weatherCondition
@@ -359,26 +393,29 @@ class MainActivity : AppCompatActivity() {
                 }
                 ?: "Unknown"
 
-
-        // -----------------------------------------------------
+        // =====================================================
         // HUMIDITY
-        // -----------------------------------------------------
+        // =====================================================
 
         binding.tvHumidity.text =
             "${weather.main.humidity}%"
 
-
-        // -----------------------------------------------------
+        // =====================================================
         // FEELS LIKE
-        // -----------------------------------------------------
+        // =====================================================
 
         binding.tvFeelsLike.text =
             "${weather.main.feels_like.toInt()}°"
 
+        // =====================================================
+        // WEATHER DETAILS - FEATURE 6
+        // =====================================================
 
-        // -----------------------------------------------------
+        updateWeatherDetails(weather)
+
+        // =====================================================
         // WEATHER ICON + BACKGROUND
-        // -----------------------------------------------------
+        // =====================================================
 
         weatherCondition?.let {
 
@@ -388,17 +425,14 @@ class MainActivity : AppCompatActivity() {
                 )
             )
 
-
             val backgroundResource =
                 WeatherThemeMapper.getBackground(
                     it.icon
                 )
 
-
             binding.weatherCard.setBackgroundResource(
                 backgroundResource
             )
-
 
             startWeatherAnimation(
                 iconCode = it.icon,
@@ -406,22 +440,44 @@ class MainActivity : AppCompatActivity() {
             )
         }
 
-
         // =====================================================
-        // FEATURE 6
-        // DETAILED WEATHER INFORMATION
+        // HOURLY FORECAST - FEATURE 7
         // =====================================================
 
-        updateWeatherDetails(
-            weather
-        )
+        if (
+            hourlyForecast.isNotEmpty()
+        ) {
 
+            binding.tvHourlyForecastTitle.visibility =
+                View.VISIBLE
 
-        // -----------------------------------------------------
-        // FORECAST
-        // -----------------------------------------------------
+            binding.rvHourlyForecast.visibility =
+                View.VISIBLE
 
-        if (forecast.isNotEmpty()) {
+            hourlyForecastAdapter.submitList(
+                hourlyForecast
+            )
+
+        } else {
+
+            binding.tvHourlyForecastTitle.visibility =
+                View.GONE
+
+            binding.rvHourlyForecast.visibility =
+                View.GONE
+
+            hourlyForecastAdapter.submitList(
+                emptyList()
+            )
+        }
+
+        // =====================================================
+        // 5-DAY FORECAST
+        // =====================================================
+
+        if (
+            forecast.isNotEmpty()
+        ) {
 
             binding.tvForecastTitle.visibility =
                 View.VISIBLE
@@ -440,31 +496,33 @@ class MainActivity : AppCompatActivity() {
 
             binding.rvForecast.visibility =
                 View.GONE
+
+            forecastAdapter.submitList(
+                emptyList()
+            )
         }
     }
 
-
     // =========================================================
-    // FEATURE 6
-    // WEATHER DETAILS
+    // WEATHER DETAILS - FEATURE 6
     // =========================================================
 
     private fun updateWeatherDetails(
         weather: WeatherResponse
     ) {
 
+        binding.weatherDetailsCard.visibility =
+            View.VISIBLE
+
         // -----------------------------------------------------
-        // Wind Speed
-        // OpenWeather metric units = metres per second
+        // WIND SPEED
         // -----------------------------------------------------
 
         binding.tvWindSpeed.text =
-            "${formatDecimal(weather.wind.speed)} m/s"
-
+            "${weather.wind.speed} m/s"
 
         // -----------------------------------------------------
-        // Wind Direction
-        // Convert degrees into compass direction
+        // WIND DIRECTION
         // -----------------------------------------------------
 
         binding.tvWindDirection.text =
@@ -472,64 +530,38 @@ class MainActivity : AppCompatActivity() {
                 weather.wind.deg
             )
 
-
         // -----------------------------------------------------
-        // Atmospheric Pressure
+        // PRESSURE
         // -----------------------------------------------------
 
         binding.tvPressure.text =
             "${weather.main.pressure} hPa"
 
-
         // -----------------------------------------------------
-        // Visibility
-        // OpenWeather visibility is metres
-        // Convert to kilometres
+        // VISIBILITY
         // -----------------------------------------------------
-
-        val visibilityKm =
-            weather.visibility / 1000.0
 
         binding.tvVisibility.text =
-            "${formatDecimal(visibilityKm)} km"
-
+            formatVisibility(
+                weather.visibility
+            )
 
         // -----------------------------------------------------
-        // Cloud Percentage
+        // CLOUDS
         // -----------------------------------------------------
 
         binding.tvClouds.text =
             "${weather.clouds.all}%"
 
-
         // -----------------------------------------------------
-        // Dew Point
-        // Calculated from temperature + relative humidity
+        // DEW POINT
         // -----------------------------------------------------
-
-        val dewPoint =
-            calculateDewPoint(
-                temperatureCelsius =
-                    weather.main.temp,
-                relativeHumidity =
-                    weather.main.humidity
-            )
 
         binding.tvDewPoint.text =
-            "${formatDecimal(dewPoint)}°C"
-
-
-        // -----------------------------------------------------
-        // Show Feature 6 card
-        // -----------------------------------------------------
-
-        binding.weatherDetailsCard.visibility =
-            View.VISIBLE
+            getDewPoint(weather)
     }
 
-
     // =========================================================
-    // FEATURE 6
     // WIND DIRECTION
     // =========================================================
 
@@ -537,53 +569,65 @@ class MainActivity : AppCompatActivity() {
         degrees: Int
     ): String {
 
-        val normalized =
-            ((degrees % 360) + 360) % 360
-
-        return when {
-
-            normalized >= 337.5 ||
-                    normalized < 22.5 ->
-                "N"
-
-            normalized < 67.5 ->
-                "NE"
-
-            normalized < 112.5 ->
-                "E"
-
-            normalized < 157.5 ->
-                "SE"
-
-            normalized < 202.5 ->
-                "S"
-
-            normalized < 247.5 ->
-                "SW"
-
-            normalized < 292.5 ->
-                "W"
-
-            else ->
+        val directions =
+            arrayOf(
+                "N",
+                "NE",
+                "E",
+                "SE",
+                "S",
+                "SW",
+                "W",
                 "NW"
-        }
+            )
+
+        val index =
+            ((degrees + 22.5) / 45.0)
+                .toInt() % 8
+
+        return directions[index]
     }
 
-
     // =========================================================
-    // FEATURE 6
-    // DEW POINT CALCULATION
+    // VISIBILITY
     // =========================================================
 
-    private fun calculateDewPoint(
-        temperatureCelsius: Double,
-        relativeHumidity: Int
-    ): Double {
+    private fun formatVisibility(
+        visibilityMeters: Int
+    ): String {
+
+        val kilometers =
+            visibilityMeters / 1000.0
+
+        return String.format(
+            java.util.Locale.US,
+            "%.1f km",
+            kilometers
+        )
+    }
+
+    // =========================================================
+    // DEW POINT
+    // =========================================================
+    //
+    // OpenWeather's standard current-weather endpoint does
+    // not normally provide dew point.
+    //
+    // We therefore calculate an approximate dew point from
+    // temperature + relative humidity.
+    //
+    // This keeps Feature 6 useful without changing the API.
+    // =========================================================
+
+    private fun getDewPoint(
+        weather: WeatherResponse
+    ): String {
+
+        val temperature =
+            weather.main.temp
 
         val humidity =
-            relativeHumidity
-                .coerceIn(1, 100)
-                .toDouble()
+            weather.main.humidity.toDouble()
 
         val a =
             17.27
@@ -592,30 +636,17 @@ class MainActivity : AppCompatActivity() {
             237.7
 
         val gamma =
-            (a * temperatureCelsius) /
-                    (b + temperatureCelsius) +
-                    ln(humidity / 100.0)
+            (a * temperature / (b + temperature)) +
+                    kotlin.math.ln(
+                        humidity / 100.0
+                    )
 
-        return (b * gamma) /
-                (a - gamma)
+        val dewPoint =
+            (b * gamma) /
+                    (a - gamma)
+
+        return "${dewPoint.toInt()}°C"
     }
-
-
-    // =========================================================
-    // DECIMAL FORMATTER
-    // =========================================================
-
-    private fun formatDecimal(
-        value: Double
-    ): String {
-
-        return String.format(
-            java.util.Locale.US,
-            "%.1f",
-            value
-        )
-    }
-
 
     // =========================================================
     // ERROR
@@ -637,8 +668,11 @@ class MainActivity : AppCompatActivity() {
         binding.weatherDetailsCard.visibility =
             View.GONE
 
-        binding.tvError.text =
-            state.message
+        binding.tvHourlyForecastTitle.visibility =
+            View.GONE
+
+        binding.rvHourlyForecast.visibility =
+            View.GONE
 
         binding.tvForecastTitle.visibility =
             View.GONE
@@ -646,9 +680,183 @@ class MainActivity : AppCompatActivity() {
         binding.rvForecast.visibility =
             View.GONE
 
+        binding.tvError.text =
+            state.message
+
+        hourlyForecastAdapter.submitList(
+            emptyList()
+        )
+
+        forecastAdapter.submitList(
+            emptyList()
+        )
+
         stopAllWeatherAnimations()
     }
 
+    // =========================================================
+    // HOURLY FORECAST RECYCLER VIEW
+    // =========================================================
+
+    private fun setupHourlyForecastRecyclerView() {
+
+        binding.rvHourlyForecast.apply {
+
+            layoutManager =
+                LinearLayoutManager(
+                    this@MainActivity,
+                    LinearLayoutManager.HORIZONTAL,
+                    false
+                )
+
+            adapter =
+                hourlyForecastAdapter
+
+            setHasFixedSize(true)
+
+            isNestedScrollingEnabled =
+                false
+
+            overScrollMode =
+                View.OVER_SCROLL_NEVER
+        }
+    }
+
+    // =========================================================
+    // 5-DAY FORECAST RECYCLER VIEW
+    // =========================================================
+
+    private fun setupForecastRecyclerView() {
+
+        binding.rvForecast.apply {
+
+            layoutManager =
+                LinearLayoutManager(
+                    this@MainActivity,
+                    LinearLayoutManager.HORIZONTAL,
+                    false
+                )
+
+            adapter =
+                forecastAdapter
+
+            setHasFixedSize(true)
+
+            isNestedScrollingEnabled =
+                false
+
+            overScrollMode =
+                View.OVER_SCROLL_NEVER
+        }
+    }
+
+    // =========================================================
+    // FAVORITES RECYCLER VIEW
+    // =========================================================
+
+    private fun setupFavoritesRecyclerView() {
+
+        favoriteAdapter =
+            FavoriteAdapter(
+                onCityClick = { city ->
+
+                    binding.etCity.setText(
+                        city
+                    )
+
+                    viewModel.getWeather(
+                        city
+                    )
+                }
+            )
+
+        binding.rvFavorites.apply {
+
+            layoutManager =
+                LinearLayoutManager(
+                    this@MainActivity,
+                    LinearLayoutManager.HORIZONTAL,
+                    false
+                )
+
+            adapter =
+                favoriteAdapter
+
+            setHasFixedSize(true)
+
+            isNestedScrollingEnabled =
+                false
+        }
+    }
+
+    // =========================================================
+    // FAVORITES
+    // =========================================================
+
+    private fun loadFavorites() {
+
+        val favorites =
+            favoritesManager.getFavorites()
+
+        favoriteAdapter.submitList(
+            favorites
+        )
+
+        if (
+            favorites.isEmpty()
+        ) {
+
+            binding.tvFavoritesTitle.visibility =
+                View.GONE
+
+            binding.rvFavorites.visibility =
+                View.GONE
+
+        } else {
+
+            binding.tvFavoritesTitle.visibility =
+                View.VISIBLE
+
+            binding.rvFavorites.visibility =
+                View.VISIBLE
+        }
+    }
+
+    // =========================================================
+    // FAVORITE BUTTON
+    // =========================================================
+
+    private fun updateFavoriteButton(
+        city: String
+    ) {
+
+        if (
+            favoritesManager.isFavorite(city)
+        ) {
+
+            binding.btnFavorite.setImageResource(
+                R.drawable.ic_star_filled
+            )
+
+            binding.btnFavorite.alpha =
+                1.0f
+
+            binding.btnFavorite.contentDescription =
+                "Remove from favorites"
+
+        } else {
+
+            binding.btnFavorite.setImageResource(
+                R.drawable.ic_star_outline
+            )
+
+            binding.btnFavorite.alpha =
+                0.55f
+
+            binding.btnFavorite.contentDescription =
+                "Add to favorites"
+        }
+    }
 
     // =========================================================
     // WEATHER ANIMATION SELECTOR
@@ -675,7 +883,6 @@ class MainActivity : AppCompatActivity() {
                 startSunriseAnimation()
             }
 
-
             // -------------------------------------------------
             // SUNSET
             // -------------------------------------------------
@@ -688,7 +895,6 @@ class MainActivity : AppCompatActivity() {
                 startSunsetAnimation()
             }
 
-
             // -------------------------------------------------
             // CLEAR DAY
             // -------------------------------------------------
@@ -700,7 +906,6 @@ class MainActivity : AppCompatActivity() {
 
                 startSunRotationAnimation()
             }
-
 
             // -------------------------------------------------
             // PARTLY CLOUDY
@@ -718,7 +923,6 @@ class MainActivity : AppCompatActivity() {
                 )
             }
 
-
             // -------------------------------------------------
             // CLOUDY
             // -------------------------------------------------
@@ -734,7 +938,6 @@ class MainActivity : AppCompatActivity() {
                 )
             }
 
-
             iconCode == "04d" ||
                     iconCode == "04n" -> {
 
@@ -745,7 +948,6 @@ class MainActivity : AppCompatActivity() {
                     amount = 2
                 )
             }
-
 
             // -------------------------------------------------
             // RAIN
@@ -759,7 +961,6 @@ class MainActivity : AppCompatActivity() {
 
                 startRainAnimation()
             }
-
 
             // -------------------------------------------------
             // THUNDERSTORM
@@ -775,7 +976,6 @@ class MainActivity : AppCompatActivity() {
                 startLightningAnimation()
             }
 
-
             // -------------------------------------------------
             // SNOW
             // -------------------------------------------------
@@ -788,9 +988,8 @@ class MainActivity : AppCompatActivity() {
                 startSnowAnimation()
             }
 
-
             // -------------------------------------------------
-            // MIST
+            // MIST / FOG
             // -------------------------------------------------
 
             iconCode.startsWith("50") -> {
@@ -800,7 +999,6 @@ class MainActivity : AppCompatActivity() {
 
                 startMistAnimation()
             }
-
 
             // -------------------------------------------------
             // CLEAR NIGHT
@@ -814,7 +1012,6 @@ class MainActivity : AppCompatActivity() {
                 startMoonAnimation()
             }
 
-
             // -------------------------------------------------
             // FALLBACK
             // -------------------------------------------------
@@ -827,7 +1024,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-
     // =========================================================
     // RAIN
     // =========================================================
@@ -839,7 +1035,8 @@ class MainActivity : AppCompatActivity() {
         binding.rainOverlay.visibility =
             View.VISIBLE
 
-        val rainCount = 22
+        val rainCount =
+            22
 
         repeat(rainCount) { index ->
 
@@ -881,7 +1078,8 @@ class MainActivity : AppCompatActivity() {
                 )
 
             params.gravity =
-                Gravity.TOP or Gravity.START
+                Gravity.TOP or
+                        Gravity.START
 
             binding.rainOverlay.addView(
                 drop,
@@ -952,7 +1150,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-
     private fun stopRainAnimation() {
 
         rainAnimators.forEach {
@@ -967,7 +1164,6 @@ class MainActivity : AppCompatActivity() {
             View.GONE
     }
 
-
     // =========================================================
     // SNOW
     // =========================================================
@@ -979,7 +1175,8 @@ class MainActivity : AppCompatActivity() {
         binding.rainOverlay.visibility =
             View.VISIBLE
 
-        val snowCount = 18
+        val snowCount =
+            18
 
         repeat(snowCount) { index ->
 
@@ -1025,7 +1222,8 @@ class MainActivity : AppCompatActivity() {
                 )
 
             params.gravity =
-                Gravity.TOP or Gravity.START
+                Gravity.TOP or
+                        Gravity.START
 
             binding.rainOverlay.addView(
                 flake,
@@ -1096,7 +1294,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-
     private fun stopSnowAnimation() {
 
         snowAnimators.forEach {
@@ -1106,9 +1303,8 @@ class MainActivity : AppCompatActivity() {
         snowAnimators.clear()
     }
 
-
     // =========================================================
-    // ROTATING SUN
+    // SUN ROTATION
     // =========================================================
 
     private fun startSunRotationAnimation() {
@@ -1130,7 +1326,6 @@ class MainActivity : AppCompatActivity() {
                 1.0f
         }
 
-
         val rotationAnimator =
             ObjectAnimator.ofFloat(
                 binding.ivWeatherIcon,
@@ -1149,14 +1344,12 @@ class MainActivity : AppCompatActivity() {
                     LinearInterpolator()
             }
 
-
         sunAnimators.add(
             rotationAnimator
         )
 
         rotationAnimator.start()
     }
-
 
     // =========================================================
     // SUN HALO
@@ -1216,7 +1409,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-
     private fun stopSunAnimation() {
 
         sunAnimators.forEach {
@@ -1237,7 +1429,6 @@ class MainActivity : AppCompatActivity() {
         binding.ivWeatherIcon.rotation =
             0f
     }
-
 
     // =========================================================
     // CLOUD
@@ -1289,7 +1480,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-
     private fun stopCloudAnimation() {
 
         cloudAnimators.forEach {
@@ -1301,7 +1491,6 @@ class MainActivity : AppCompatActivity() {
         binding.ivWeatherIcon.translationX =
             0f
     }
-
 
     // =========================================================
     // LIGHTNING
@@ -1363,7 +1552,6 @@ class MainActivity : AppCompatActivity() {
             }
     }
 
-
     private fun stopLightningAnimation() {
 
         lightningAnimator?.cancel()
@@ -1371,7 +1559,6 @@ class MainActivity : AppCompatActivity() {
         lightningAnimator =
             null
     }
-
 
     // =========================================================
     // MIST
@@ -1422,7 +1609,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-
     private fun stopMistAnimation() {
 
         mistAnimators.forEach {
@@ -1437,7 +1623,6 @@ class MainActivity : AppCompatActivity() {
         binding.ivWeatherIcon.translationX =
             0f
     }
-
 
     // =========================================================
     // MOON
@@ -1488,7 +1673,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-
     private fun stopMoonAnimation() {
 
         moonAnimators.forEach {
@@ -1506,7 +1690,6 @@ class MainActivity : AppCompatActivity() {
         binding.ivWeatherIcon.scaleY =
             1.0f
     }
-
 
     // =========================================================
     // SUNRISE
@@ -1566,7 +1749,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-
     // =========================================================
     // SUNSET
     // =========================================================
@@ -1616,7 +1798,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-
     // =========================================================
     // SUNRISE / SUNSET DETECTION
     // =========================================================
@@ -1636,12 +1817,13 @@ class MainActivity : AppCompatActivity() {
             System.currentTimeMillis() / 1000L
 
         val difference =
-            abs(now - sunrise)
+            abs(
+                now - sunrise
+            )
 
         return difference <=
                 45 * 60
     }
-
 
     private fun isNearSunset(
         weather: WeatherResponse
@@ -1658,12 +1840,13 @@ class MainActivity : AppCompatActivity() {
             System.currentTimeMillis() / 1000L
 
         val difference =
-            abs(now - sunset)
+            abs(
+                now - sunset
+            )
 
         return difference <=
                 45 * 60
     }
-
 
     // =========================================================
     // SUN TIME
@@ -1709,7 +1892,9 @@ class MainActivity : AppCompatActivity() {
                 true
 
             val value =
-                timeField.get(sysObject)
+                timeField.get(
+                    sysObject
+                )
 
             when (value) {
 
@@ -1734,7 +1919,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-
     // =========================================================
     // STOP ALL ANIMATIONS
     // =========================================================
@@ -1742,11 +1926,17 @@ class MainActivity : AppCompatActivity() {
     private fun stopAllWeatherAnimations() {
 
         stopRainAnimation()
+
         stopSnowAnimation()
+
         stopCloudAnimation()
+
         stopSunAnimation()
+
         stopMistAnimation()
+
         stopMoonAnimation()
+
         stopLightningAnimation()
 
         binding.ivWeatherIcon.alpha =
@@ -1767,139 +1957,6 @@ class MainActivity : AppCompatActivity() {
         currentEffect =
             ""
     }
-
-
-    // =========================================================
-    // FORECAST RECYCLER VIEW
-    // =========================================================
-
-    private fun setupForecastRecyclerView() {
-
-        binding.rvForecast.apply {
-
-            layoutManager =
-                LinearLayoutManager(
-                    this@MainActivity,
-                    LinearLayoutManager.HORIZONTAL,
-                    false
-                )
-
-            adapter =
-                forecastAdapter
-
-            setHasFixedSize(
-                true
-            )
-        }
-    }
-
-
-    // =========================================================
-    // FAVORITES RECYCLER VIEW
-    // =========================================================
-
-    private fun setupFavoritesRecyclerView() {
-
-        favoriteAdapter =
-            FavoriteAdapter(
-                onCityClick = { city ->
-
-                    binding.etCity.setText(
-                        city
-                    )
-
-                    viewModel.getWeather(
-                        city
-                    )
-                }
-            )
-
-        binding.rvFavorites.apply {
-
-            layoutManager =
-                LinearLayoutManager(
-                    this@MainActivity,
-                    LinearLayoutManager.HORIZONTAL,
-                    false
-                )
-
-            adapter =
-                favoriteAdapter
-
-            setHasFixedSize(
-                true
-            )
-
-            isNestedScrollingEnabled =
-                false
-        }
-    }
-
-
-    // =========================================================
-    // FAVORITES
-    // =========================================================
-
-    private fun loadFavorites() {
-
-        val favorites =
-            favoritesManager.getFavorites()
-
-        favoriteAdapter.submitList(
-            favorites
-        )
-
-        if (favorites.isEmpty()) {
-
-            binding.tvFavoritesTitle.visibility =
-                View.GONE
-
-            binding.rvFavorites.visibility =
-                View.GONE
-
-        } else {
-
-            binding.tvFavoritesTitle.visibility =
-                View.VISIBLE
-
-            binding.rvFavorites.visibility =
-                View.VISIBLE
-        }
-    }
-
-
-    private fun updateFavoriteButton(
-        city: String
-    ) {
-
-        if (
-            favoritesManager.isFavorite(city)
-        ) {
-
-            binding.btnFavorite.setImageResource(
-                R.drawable.ic_star_filled
-            )
-
-            binding.btnFavorite.alpha =
-                1.0f
-
-            binding.btnFavorite.contentDescription =
-                "Remove from favorites"
-
-        } else {
-
-            binding.btnFavorite.setImageResource(
-                R.drawable.ic_star_outline
-            )
-
-            binding.btnFavorite.alpha =
-                0.55f
-
-            binding.btnFavorite.contentDescription =
-                "Add to favorites"
-        }
-    }
-
 
     // =========================================================
     // LOCATION
@@ -1941,7 +1998,6 @@ class MainActivity : AppCompatActivity() {
             )
         }
     }
-
 
     private fun getUserLocation() {
 
@@ -1995,7 +2051,6 @@ class MainActivity : AppCompatActivity() {
             }
         }
     }
-
 
     // =========================================================
     // CLEANUP

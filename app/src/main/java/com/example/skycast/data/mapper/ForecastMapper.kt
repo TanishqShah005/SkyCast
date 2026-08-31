@@ -2,6 +2,7 @@ package com.example.skycast.data.mapper
 
 import com.example.skycast.data.model.ForecastDay
 import com.example.skycast.data.model.ForecastResponse
+import com.example.skycast.data.model.HourlyForecast
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -152,5 +153,54 @@ object ForecastMapper {
             hours,
             minutes
         )
+    }
+
+    fun mapToHourlyForecast(
+        forecast: ForecastResponse
+    ): List<HourlyForecast> {
+
+        val timezone = TimeZone.getTimeZone(
+            "GMT${formatTimezoneOffset(forecast.city.timezone)}"
+        )
+
+        val timeFormatter =
+            SimpleDateFormat(
+                "h a",
+                Locale.getDefault()
+            )
+
+        timeFormatter.timeZone = timezone
+
+        return forecast.list
+            .take(8)
+            .mapIndexed { index, item ->
+
+                HourlyForecast(
+                    time =
+                        if (index == 0) {
+                            "NOW"
+                        } else {
+                            timeFormatter.format(
+                                Date(item.dt * 1000L)
+                            )
+                        },
+
+                    temperature =
+                        item.main.temp,
+
+                    icon =
+                        item.weather
+                            .firstOrNull()
+                            ?.icon
+                            ?: "01d",
+
+                    rainProbability =
+                        (
+                                item.pop * 100
+                                )
+                            .toInt()
+                            .coerceIn(0, 100)
+                )
+            }
     }
 }
