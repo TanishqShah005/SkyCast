@@ -68,19 +68,11 @@ class HourlyForecastAdapter :
                 )
             )
 
-            if (item.rainProbability > 0) {
+            binding.tvHourlyRain.text =
+                "🌧 ${item.rainProbability}%"
 
-                binding.tvHourlyRain.text =
-                    "${item.rainProbability}%"
-
-                binding.tvHourlyRain.visibility =
-                    android.view.View.VISIBLE
-
-            } else {
-
-                binding.tvHourlyRain.visibility =
-                    android.view.View.GONE
-            }
+            binding.tvHourlyRain.visibility =
+                android.view.View.VISIBLE
         }
     }
 }

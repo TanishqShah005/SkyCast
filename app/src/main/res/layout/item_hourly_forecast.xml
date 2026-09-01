@@ -47,8 +47,9 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
-            android:text="20%"
-            android:textSize="12sp" />
+            android:text="🌧 20%"
+            android:textSize="12sp"
+            android:visibility="visible" />
 
     </LinearLayout>
 

@@ -8,7 +8,8 @@ data class WeatherResponse(
     val wind: Wind,
     val visibility: Int,
     val clouds: Clouds,
-    val sys: SystemWeather
+    val sys: SystemWeather,
+    val timezone: Long
 )
 
 data class Coordinates(
