@@ -22,6 +22,7 @@ import com.example.skycast.data.local.FavoritesManager
 import com.example.skycast.data.location.LocationProvider
 import com.example.skycast.data.mapper.WeatherIconMapper
 import com.example.skycast.data.mapper.WeatherThemeMapper
+import com.example.skycast.data.model.AirQualityResponse
 import com.example.skycast.data.model.ForecastDay
 import com.example.skycast.data.model.WeatherResponse
 import com.example.skycast.databinding.ActivityMainBinding
@@ -320,19 +321,12 @@ class MainActivity : AppCompatActivity() {
                 is WeatherUiState.Success ->
 
                     handleSuccessState(
-                        weather =
-                            state.weather,
-
-                        searchedCity =
-                            state.searchedCity,
-
-                        forecast =
-                            state.forecast,
-
-                        hourlyForecast =
-                            state.hourlyForecast
+                        weather = state.weather,
+                        searchedCity = state.searchedCity,
+                        forecast = state.forecast,
+                        hourlyForecast = state.hourlyForecast,
+                        airQuality = state.airQuality
                     )
-
 
                 is WeatherUiState.Error ->
                     handleErrorState(
@@ -400,6 +394,8 @@ class MainActivity : AppCompatActivity() {
         binding.rvForecast.visibility =
             View.GONE
 
+        binding.airQualityCard.visibility =
+            View.GONE
 
         binding.tvHourlyForecastTitle.visibility =
             View.GONE
@@ -420,8 +416,8 @@ class MainActivity : AppCompatActivity() {
         weather: WeatherResponse,
         searchedCity: String,
         forecast: List<ForecastDay>,
-        hourlyForecast:
-        List<com.example.skycast.data.model.HourlyForecast>
+        hourlyForecast: List<com.example.skycast.data.model.HourlyForecast>,
+        airQuality: AirQualityResponse?
     ) {
 
         binding.progressBar.visibility =
@@ -599,6 +595,22 @@ class MainActivity : AppCompatActivity() {
                 View.GONE
 
             binding.rvHourlyForecast.visibility =
+                View.GONE
+        }
+
+        // =====================================================
+        // AIR QUALITY - FEATURE 9
+        // =====================================================
+
+        if (airQuality != null) {
+
+            updateAirQuality(
+                airQuality
+            )
+
+        } else {
+
+            binding.airQualityCard.visibility =
                 View.GONE
         }
     }
@@ -927,6 +939,157 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+
+    // =========================================================
+    // AIR QUALITY - FEATURE 9
+    // =========================================================
+
+    private fun updateAirQuality(
+        airQuality: AirQualityResponse
+    ) {
+
+        val item =
+            airQuality.list.firstOrNull()
+
+        if (item == null) {
+
+            binding.airQualityCard.visibility =
+                View.GONE
+
+            return
+        }
+
+        binding.airQualityCard.visibility =
+            View.VISIBLE
+
+
+        // =====================================================
+        // AQI
+        // =====================================================
+
+        val aqi =
+            item.main.aqi.coerceIn(1, 5)
+
+        val aqiStatus: String
+        val aqiDescription: String
+        val aqiBackgroundColor: Int
+
+        when (aqi) {
+
+            1 -> {
+                aqiStatus = "Good"
+                aqiDescription = "Air quality is good"
+
+                aqiBackgroundColor =
+                    Color.parseColor("#E6F4E7")
+            }
+
+            2 -> {
+                aqiStatus = "Fair"
+                aqiDescription = "Air quality is fair"
+
+                aqiBackgroundColor =
+                    Color.parseColor("#EEF4D8")
+            }
+
+            3 -> {
+                aqiStatus = "Moderate"
+                aqiDescription = "Air quality is moderate"
+
+                aqiBackgroundColor =
+                    Color.parseColor("#FFF1C7")
+            }
+
+            4 -> {
+                aqiStatus = "Poor"
+                aqiDescription = "Air quality is poor"
+
+                aqiBackgroundColor =
+                    Color.parseColor("#F9DADA")
+            }
+
+            else -> {
+                aqiStatus = "Very Poor"
+                aqiDescription = "Air quality is very poor"
+
+                aqiBackgroundColor =
+                    Color.parseColor("#F3C5C5")
+            }
+        }
+
+
+        // =====================================================
+        // AQI TEXT
+        // =====================================================
+
+        binding.tvAqi.text =
+            "AQI $aqi"
+
+        binding.tvAirQualityStatus.text =
+            aqiStatus
+
+        binding.tvAqiDescription.text =
+            aqiDescription
+
+
+        // =====================================================
+        // AQI CARD COLOR
+        // =====================================================
+
+        binding.aqiSummaryCard.setCardBackgroundColor(
+            aqiBackgroundColor
+        )
+
+
+        // =====================================================
+        // POLLUTANTS
+        // =====================================================
+
+        val components =
+            item.components
+
+
+        binding.tvPm25.text =
+            String.format(
+                Locale.getDefault(),
+                "%.1f μg/m³",
+                components.pm2_5
+            )
+
+
+        binding.tvPm10.text =
+            String.format(
+                Locale.getDefault(),
+                "%.1f μg/m³",
+                components.pm10
+            )
+
+
+        binding.tvCo.text =
+            String.format(
+                Locale.getDefault(),
+                "%.1f μg/m³",
+                components.co
+            )
+
+
+        binding.tvNo2.text =
+            String.format(
+                Locale.getDefault(),
+                "%.1f μg/m³",
+                components.no2
+            )
+
+
+        binding.tvO3.text =
+            String.format(
+                Locale.getDefault(),
+                "%.1f μg/m³",
+                components.o3
+            )
+    }
+
+
     // =========================================================
     // ERROR
     // =========================================================
@@ -958,6 +1121,8 @@ class MainActivity : AppCompatActivity() {
         binding.rvForecast.visibility =
             View.GONE
 
+        binding.airQualityCard.visibility =
+            View.GONE
 
         binding.tvHourlyForecastTitle.visibility =
             View.GONE

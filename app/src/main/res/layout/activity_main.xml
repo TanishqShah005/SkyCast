@@ -635,31 +635,6 @@
 
 
         <!-- ================================================= -->
-        <!-- HOURLY FORECAST - FEATURE 7 -->
-        <!-- ================================================= -->
-
-        <TextView
-            android:id="@+id/tvHourlyForecastTitle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="28dp"
-            android:text="Hourly Forecast"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            android:visibility="gone" />
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rvHourlyForecast"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:clipToPadding="false"
-            android:overScrollMode="never"
-            android:paddingEnd="4dp"
-            android:visibility="gone" />
-
-
-        <!-- ================================================= -->
         <!-- SUNRISE & SUNSET - FEATURE 8 -->
         <!-- ================================================= -->
 
@@ -679,9 +654,7 @@
                 android:orientation="vertical"
                 android:padding="20dp">
 
-                <!-- ================================================= -->
-                <!-- TITLE -->
-                <!-- ================================================= -->
+                <!-- Title -->
 
                 <TextView
                     android:id="@+id/tvSunriseSunsetTitle"
@@ -691,9 +664,7 @@
                     android:textSize="20sp"
                     android:textStyle="bold" />
 
-                <!-- ================================================= -->
-                <!-- SUNRISE / SUNSET -->
-                <!-- ================================================= -->
+                <!-- Sunrise / Sunset -->
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -726,7 +697,7 @@
 
                     </LinearLayout>
 
-                    <!-- Divider -->
+                    <!-- Vertical Divider -->
 
                     <View
                         android:layout_width="1dp"
@@ -762,21 +733,16 @@
 
                 </LinearLayout>
 
-                <!-- ================================================= -->
-                <!-- DIVIDER -->
-                <!-- ================================================= -->
+                <!-- Normal divider -->
 
                 <View
-                    android:id="@+id/sunriseSunsetDivider"
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginTop="16dp"
                     android:alpha="0.10"
                     android:background="?android:attr/textColorPrimary" />
 
-                <!-- ================================================= -->
-                <!-- DAY LENGTH / CURRENT STATUS -->
-                <!-- ================================================= -->
+                <!-- Day Length / Current Status -->
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -809,7 +775,7 @@
 
                     </LinearLayout>
 
-                    <!-- Divider -->
+                    <!-- Vertical Divider -->
 
                     <View
                         android:layout_width="1dp"
@@ -848,6 +814,556 @@
             </LinearLayout>
 
         </com.google.android.material.card.MaterialCardView>
+
+
+        <!-- ================================================= -->
+        <!-- AIR QUALITY - FEATURE 9 -->
+        <!-- ================================================= -->
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/airQualityCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:visibility="gone"
+            app:cardCornerRadius="24dp"
+            app:cardElevation="0dp"
+            app:strokeColor="#18000000"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <!-- ================================================= -->
+                <!-- AIR QUALITY HEADER -->
+                <!-- ================================================= -->
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tvAirQualityTitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Air Quality"
+                            android:textSize="20sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="How clean is the air around you?"
+                            android:textSize="12sp" />
+
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="🌿"
+                        android:textSize="25sp" />
+
+                </LinearLayout>
+
+
+                <!-- ================================================= -->
+                <!-- AQI SUMMARY -->
+                <!-- ================================================= -->
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/aqiSummaryCard"
+                    android:layout_width="match_parent"
+                    android:layout_height="72dp"
+                    android:layout_marginTop="16dp"
+                    app:cardBackgroundColor="#E8F5E9"
+                    app:cardCornerRadius="20dp"
+                    app:cardElevation="0dp"
+                    app:strokeWidth="0dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:gravity="center"
+                        android:orientation="vertical">
+
+                        <!-- ================================================= -->
+                        <!-- AQI + STATUS — CENTERED -->
+                        <!-- ================================================= -->
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="center"
+                            android:orientation="horizontal">
+
+                            <!-- AQI -->
+
+                            <TextView
+                                android:id="@+id/tvAqi"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:includeFontPadding="false"
+                                android:text="AQI 1"
+                                android:textSize="27sp"
+                                android:textStyle="bold" />
+
+                            <!-- Divider -->
+
+                            <View
+                                android:layout_width="1dp"
+                                android:layout_height="30dp"
+                                android:layout_marginStart="14dp"
+                                android:layout_marginEnd="14dp"
+                                android:alpha="0.12"
+                                android:background="?android:attr/textColorPrimary" />
+
+                            <!-- Status -->
+
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center"
+                                android:orientation="horizontal">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="💨"
+                                    android:textSize="16sp" />
+
+                                <TextView
+                                    android:id="@+id/tvAirQualityStatus"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="5dp"
+                                    android:includeFontPadding="false"
+                                    android:text="Good"
+                                    android:textSize="18sp"
+                                    android:textStyle="bold" />
+
+                            </LinearLayout>
+
+                        </LinearLayout>
+
+                        <!-- ================================================= -->
+                        <!-- DESCRIPTION -->
+                        <!-- ================================================= -->
+
+                        <TextView
+                            android:id="@+id/tvAqiDescription"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:includeFontPadding="false"
+                            android:text="Air quality is good"
+                            android:textSize="10sp" />
+
+                    </LinearLayout>
+
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- ================================================= -->
+                <!-- AQI SCALE -->
+                <!-- ================================================= -->
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="5dp"
+                    android:layout_marginTop="11dp"
+                    android:orientation="horizontal">
+
+                    <!-- 1 - GOOD -->
+
+                    <View
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:background="#4CAF50" />
+
+                    <!-- 2 - FAIR -->
+
+                    <View
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginStart="2dp"
+                        android:layout_weight="1"
+                        android:background="#8BC34A" />
+
+                    <!-- 3 - MODERATE -->
+
+                    <View
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginStart="2dp"
+                        android:layout_weight="1"
+                        android:background="#FDD835" />
+
+                    <!-- 4 - POOR -->
+
+                    <View
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginStart="2dp"
+                        android:layout_weight="1"
+                        android:background="#EF9A9A" />
+
+                    <!-- 5 - VERY POOR -->
+
+                    <View
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginStart="2dp"
+                        android:layout_weight="1"
+                        android:background="#E53935" />
+
+                </LinearLayout>
+
+
+                <!-- ================================================= -->
+                <!-- POLLUTANT TITLE -->
+                <!-- ================================================= -->
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="🧪"
+                        android:textSize="17sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:text="Pollutant Levels"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                </LinearLayout>
+
+
+                <!-- ================================================= -->
+                <!-- POLLUTANT LEVELS -->
+                <!-- ================================================= -->
+
+                <LinearLayout
+                    android:id="@+id/pollutantRing"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="vertical">
+
+                    <!-- ================================================= -->
+                    <!-- ROW 1 : PM2.5 + PM10 -->
+                    <!-- ================================================= -->
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <!-- PM2.5 -->
+
+                        <com.google.android.material.card.MaterialCardView
+                            android:id="@+id/pm25Card"
+                            android:layout_width="0dp"
+                            android:layout_height="76dp"
+                            android:layout_marginEnd="5dp"
+                            android:layout_weight="1"
+                            app:cardBackgroundColor="#10000000"
+                            app:cardCornerRadius="17dp"
+                            app:cardElevation="0dp"
+                            app:strokeWidth="0dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:gravity="center"
+                                android:orientation="vertical"
+                                android:padding="10dp">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:gravity="center"
+                                    android:text="🌫️  PM2.5"
+                                    android:textSize="11sp" />
+
+                                <TextView
+                                    android:id="@+id/tvPm25"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="5dp"
+                                    android:gravity="center"
+                                    android:includeFontPadding="false"
+                                    android:text="1.2 µg/m³"
+                                    android:textSize="15sp"
+                                    android:textStyle="bold" />
+
+                            </LinearLayout>
+
+                        </com.google.android.material.card.MaterialCardView>
+
+
+                        <!-- PM10 -->
+
+                        <com.google.android.material.card.MaterialCardView
+                            android:id="@+id/pm10Card"
+                            android:layout_width="0dp"
+                            android:layout_height="76dp"
+                            android:layout_marginStart="5dp"
+                            android:layout_weight="1"
+                            app:cardBackgroundColor="#10000000"
+                            app:cardCornerRadius="17dp"
+                            app:cardElevation="0dp"
+                            app:strokeWidth="0dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:gravity="center"
+                                android:orientation="vertical"
+                                android:padding="10dp">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:gravity="center"
+                                    android:text="🌫️  PM10"
+                                    android:textSize="11sp" />
+
+                                <TextView
+                                    android:id="@+id/tvPm10"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="5dp"
+                                    android:gravity="center"
+                                    android:includeFontPadding="false"
+                                    android:text="2.4 µg/m³"
+                                    android:textSize="15sp"
+                                    android:textStyle="bold" />
+
+                            </LinearLayout>
+
+                        </com.google.android.material.card.MaterialCardView>
+
+                    </LinearLayout>
+
+
+                    <!-- ================================================= -->
+                    <!-- ROW 2 : O3 -->
+                    <!-- ================================================= -->
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/o3Card"
+                        android:layout_width="match_parent"
+                        android:layout_height="76dp"
+                        android:layout_marginTop="10dp"
+                        app:cardBackgroundColor="#10000000"
+                        app:cardCornerRadius="17dp"
+                        app:cardElevation="0dp"
+                        app:strokeWidth="0dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:gravity="center"
+                            android:orientation="vertical"
+                            android:padding="10dp">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center"
+                                android:text="🌤️  O₃"
+                                android:textSize="11sp" />
+
+                            <TextView
+                                android:id="@+id/tvO3"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="5dp"
+                                android:gravity="center"
+                                android:includeFontPadding="false"
+                                android:text="19.0 µg/m³"
+                                android:textSize="15sp"
+                                android:textStyle="bold" />
+
+                        </LinearLayout>
+
+                    </com.google.android.material.card.MaterialCardView>
+
+
+                    <!-- ================================================= -->
+                    <!-- ROW 3 : CO + NO2 -->
+                    <!-- ================================================= -->
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:orientation="horizontal">
+
+                        <!-- CO -->
+
+                        <com.google.android.material.card.MaterialCardView
+                            android:id="@+id/coCard"
+                            android:layout_width="0dp"
+                            android:layout_height="76dp"
+                            android:layout_marginEnd="5dp"
+                            android:layout_weight="1"
+                            app:cardBackgroundColor="#10000000"
+                            app:cardCornerRadius="17dp"
+                            app:cardElevation="0dp"
+                            app:strokeWidth="0dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:gravity="center"
+                                android:orientation="vertical"
+                                android:padding="10dp">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:gravity="center"
+                                    android:text="⚗️  CO"
+                                    android:textSize="11sp" />
+
+                                <TextView
+                                    android:id="@+id/tvCo"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="5dp"
+                                    android:gravity="center"
+                                    android:includeFontPadding="false"
+                                    android:text="100.3 µg/m³"
+                                    android:textSize="14sp"
+                                    android:textStyle="bold" />
+
+                            </LinearLayout>
+
+                        </com.google.android.material.card.MaterialCardView>
+
+
+                        <!-- NO2 -->
+
+                        <com.google.android.material.card.MaterialCardView
+                            android:id="@+id/no2Card"
+                            android:layout_width="0dp"
+                            android:layout_height="76dp"
+                            android:layout_marginStart="5dp"
+                            android:layout_weight="1"
+                            app:cardBackgroundColor="#10000000"
+                            app:cardCornerRadius="17dp"
+                            app:cardElevation="0dp"
+                            app:strokeWidth="0dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:gravity="center"
+                                android:orientation="vertical"
+                                android:padding="10dp">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:gravity="center"
+                                    android:text="🔬  NO₂"
+                                    android:textSize="11sp" />
+
+                                <TextView
+                                    android:id="@+id/tvNo2"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="5dp"
+                                    android:gravity="center"
+                                    android:includeFontPadding="false"
+                                    android:text="3.6 µg/m³"
+                                    android:textSize="14sp"
+                                    android:textStyle="bold" />
+
+                            </LinearLayout>
+
+                        </com.google.android.material.card.MaterialCardView>
+
+                    </LinearLayout>
+
+                </LinearLayout>
+
+                <!-- ================================================= -->
+                <!-- UNITS -->
+                <!-- ================================================= -->
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center"
+                    android:text="Values shown in µg/m³"
+                    android:textSize="9sp" />
+
+
+                <!-- ================================================= -->
+                <!-- AQI LEGEND -->
+                <!-- ================================================= -->
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:gravity="center"
+                    android:text="1 Good  •  2 Fair  •  3 Moderate  •  4 Poor  •  5 Very Poor"
+                    android:textSize="9sp" />
+
+            </LinearLayout>
+
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- ================================================= -->
+        <!-- HOURLY FORECAST - FEATURE 7 -->
+        <!-- ================================================= -->
+
+        <TextView
+            android:id="@+id/tvHourlyForecastTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="Hourly Forecast"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvHourlyForecast"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:clipToPadding="false"
+            android:overScrollMode="never"
+            android:paddingEnd="4dp"
+            android:visibility="gone" />
+
 
         <!-- ================================================= -->
         <!-- 5-DAY FORECAST -->

@@ -3,6 +3,7 @@ package com.example.skycast.data.repository
 import com.example.skycast.BuildConfig
 import com.example.skycast.data.api.RetrofitInstance
 import com.example.skycast.data.api.RetrofitInstance.api
+import com.example.skycast.data.model.AirQualityResponse
 import com.example.skycast.data.model.ForecastResponse
 import retrofit2.HttpException
 import java.io.IOException
@@ -96,6 +97,55 @@ class WeatherRepository {
 
                 else ->
                     "Unable to fetch forecast data"
+            }
+
+            WeatherResult.Error(message)
+
+        } catch (e: IOException) {
+
+            WeatherResult.Error(
+                "Please check your internet connection"
+            )
+
+        } catch (e: Exception) {
+
+            WeatherResult.Error(
+                "Something went wrong. Please try again."
+            )
+        }
+    }
+
+    suspend fun getAirQuality(
+        latitude: Double,
+        longitude: Double
+    ): WeatherResult {
+
+        return try {
+
+            val response =
+                weatherApi.getAirQuality(
+                    latitude = latitude,
+                    longitude = longitude,
+                    apiKey = BuildConfig.OPENWEATHER_API_KEY
+                )
+
+            WeatherResult.AirQualitySuccess(response)
+
+        } catch (e: HttpException) {
+
+            val message = when (e.code()) {
+
+                401 -> "Invalid API key"
+
+                404 -> "Air quality data not found"
+
+                429 -> "Too many requests. Please try again later."
+
+                in 500..599 ->
+                    "Weather service is temporarily unavailable"
+
+                else ->
+                    "Unable to fetch air quality data"
             }
 
             WeatherResult.Error(message)
