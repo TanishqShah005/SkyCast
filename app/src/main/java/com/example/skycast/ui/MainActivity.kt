@@ -24,6 +24,7 @@ import com.example.skycast.data.mapper.WeatherIconMapper
 import com.example.skycast.data.mapper.WeatherThemeMapper
 import com.example.skycast.data.model.AirQualityResponse
 import com.example.skycast.data.model.ForecastDay
+import com.example.skycast.data.model.WeatherAlert
 import com.example.skycast.data.model.WeatherResponse
 import com.example.skycast.databinding.ActivityMainBinding
 import kotlinx.coroutines.launch
@@ -32,6 +33,7 @@ import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 import kotlin.math.abs
+import androidx.core.graphics.toColorInt
 
 
 class MainActivity : AppCompatActivity() {
@@ -325,7 +327,8 @@ class MainActivity : AppCompatActivity() {
                         searchedCity = state.searchedCity,
                         forecast = state.forecast,
                         hourlyForecast = state.hourlyForecast,
-                        airQuality = state.airQuality
+                        airQuality = state.airQuality,
+                        weatherAlerts = state.weatherAlerts
                     )
 
                 is WeatherUiState.Error ->
@@ -417,7 +420,8 @@ class MainActivity : AppCompatActivity() {
         searchedCity: String,
         forecast: List<ForecastDay>,
         hourlyForecast: List<com.example.skycast.data.model.HourlyForecast>,
-        airQuality: AirQualityResponse?
+        airQuality: AirQualityResponse?,
+        weatherAlerts: List<WeatherAlert>
     ) {
 
         binding.progressBar.visibility =
@@ -611,6 +615,22 @@ class MainActivity : AppCompatActivity() {
         } else {
 
             binding.airQualityCard.visibility =
+                View.GONE
+        }
+
+        // =====================================================
+        // WEATHER ALERTS - FEATURE 10
+        // =====================================================
+
+        if (weatherAlerts.isNotEmpty()) {
+
+            updateWeatherAlerts(
+                weatherAlerts
+            )
+
+        } else {
+
+            binding.weatherAlertsCard.visibility =
                 View.GONE
         }
     }
@@ -1089,6 +1109,215 @@ class MainActivity : AppCompatActivity() {
             )
     }
 
+
+    // =========================================================
+    // WEATHER ALERTS - FEATURE 10
+    // =========================================================
+
+    private fun updateWeatherAlerts(
+        alerts: List<WeatherAlert>
+    ) {
+
+        binding.alertsContainer.removeAllViews()
+
+        if (alerts.isEmpty()) {
+
+            binding.weatherAlertsCard.visibility =
+                View.GONE
+
+            return
+        }
+
+        binding.weatherAlertsCard.visibility =
+            View.VISIBLE
+
+
+        alerts.forEach { alert ->
+
+            val alertCard =
+                com.google.android.material.card.MaterialCardView(
+                    this
+                ).apply {
+
+                    layoutParams =
+                        android.widget.LinearLayout.LayoutParams(
+                            android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
+                            android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
+                        ).apply {
+
+                            bottomMargin =
+                                10.dp
+                        }
+
+                    radius =
+                        18.dp.toFloat()
+
+                    cardElevation =
+                        0f
+
+                    strokeWidth =
+                        1.dp
+
+                    setCardBackgroundColor(
+                        getAlertBackgroundColor(
+                            alert
+                        )
+                    )
+                }
+
+
+            val alertLayout =
+                android.widget.LinearLayout(
+                    this
+                ).apply {
+
+                    orientation =
+                        android.widget.LinearLayout.HORIZONTAL
+
+                    gravity =
+                        Gravity.CENTER_VERTICAL
+
+                    setPadding(
+                        16.dp,
+                        14.dp,
+                        16.dp,
+                        14.dp
+                    )
+                }
+
+
+            val iconView =
+                android.widget.TextView(
+                    this
+                ).apply {
+
+                    text =
+                        alert.icon
+
+                    textSize =
+                        28f
+
+                    gravity =
+                        Gravity.CENTER
+                }
+
+
+            val textLayout =
+                android.widget.LinearLayout(
+                    this
+                ).apply {
+
+                    orientation =
+                        android.widget.LinearLayout.VERTICAL
+
+                    layoutParams =
+                        android.widget.LinearLayout.LayoutParams(
+                            0,
+                            android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
+                            1f
+                        ).apply {
+
+                            marginStart =
+                                12.dp
+                        }
+                }
+
+
+            val titleView =
+                android.widget.TextView(
+                    this
+                ).apply {
+
+                    text =
+                        alert.title
+
+                    textSize =
+                        16f
+
+                    setTypeface(
+                        null,
+                        android.graphics.Typeface.BOLD
+                    )
+                }
+
+
+            val descriptionView =
+                android.widget.TextView(
+                    this
+                ).apply {
+
+                    text =
+                        alert.description
+
+                    textSize =
+                        13f
+
+                    setTextColor(
+                        Color.DKGRAY
+                    )
+
+                    layoutParams =
+                        android.widget.LinearLayout.LayoutParams(
+                            android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
+                            android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
+                        ).apply {
+
+                            topMargin =
+                                4.dp
+                        }
+                }
+
+
+            textLayout.addView(
+                titleView
+            )
+
+            textLayout.addView(
+                descriptionView
+            )
+
+
+            alertLayout.addView(
+                iconView
+            )
+
+            alertLayout.addView(
+                textLayout
+            )
+
+
+            alertCard.addView(
+                alertLayout
+            )
+
+            binding.alertsContainer.addView(
+                alertCard
+            )
+        }
+    }
+
+    private fun getAlertBackgroundColor(
+        alert: WeatherAlert
+    ): Int {
+
+        return when (alert.severity) {
+
+            com.example.skycast.data.model.AlertSeverity.INFO ->
+                "#E8F1FB".toColorInt()
+
+            com.example.skycast.data.model.AlertSeverity.WARNING ->
+                "#FFF3CD".toColorInt()
+
+            com.example.skycast.data.model.AlertSeverity.SEVERE ->
+                "#F9DADA".toColorInt()
+        }
+    }
+
+
+    private val Int.dp: Int
+        get() =
+            (this * resources.displayMetrics.density)
+                .toInt()
 
     // =========================================================
     // ERROR

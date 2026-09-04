@@ -54,9 +54,9 @@ class WeatherViewModel : ViewModel() {
                     /*
                      * Show current weather immediately.
                      *
-                     * Forecast and air quality are loaded
-                     * separately so a failure in either one
-                     * does not hide the current weather.
+                     * Forecast, air quality and weather alerts
+                     * are loaded separately so a failure in any
+                     * one of them does not hide current weather.
                      */
                     _uiState.value =
                         WeatherUiState.Success(
@@ -81,6 +81,13 @@ class WeatherViewModel : ViewModel() {
                         longitude =
                             currentWeather.coord.lon
                     )
+
+                    /*
+                     * Feature 10
+                     */
+                    getWeatherAlerts(
+                        searchedCity
+                    )
                 }
 
                 is WeatherResult.Error -> {
@@ -96,6 +103,10 @@ class WeatherViewModel : ViewModel() {
                 }
 
                 is WeatherResult.AirQualitySuccess -> {
+                    // Not expected from getCurrentWeather()
+                }
+
+                is WeatherResult.WeatherAlertsSuccess -> {
                     // Not expected from getCurrentWeather()
                 }
             }
@@ -162,6 +173,10 @@ class WeatherViewModel : ViewModel() {
                 is WeatherResult.AirQualitySuccess -> {
                     // Not expected from getForecast()
                 }
+
+                is WeatherResult.WeatherAlertsSuccess -> {
+                    // Not expected from getForecast()
+                }
             }
         }
     }
@@ -213,6 +228,63 @@ class WeatherViewModel : ViewModel() {
 
                 is WeatherResult.ForecastSuccess -> {
                     // Not expected from getAirQuality()
+                }
+
+                is WeatherResult.WeatherAlertsSuccess -> {
+                    // Not expected from getAirQuality()
+                }
+            }
+        }
+    }
+
+    private fun getWeatherAlerts(
+        city: String
+    ) {
+
+        viewModelScope.launch {
+
+            when (
+                val result =
+                    repository.getWeatherAlerts(
+                        city = city
+                    )
+            ) {
+
+                is WeatherResult.WeatherAlertsSuccess -> {
+
+                    val currentState =
+                        _uiState.value
+
+                    if (
+                        currentState
+                                is WeatherUiState.Success
+                    ) {
+
+                        _uiState.value =
+                            currentState.copy(
+                                weatherAlerts =
+                                    result.data
+                            )
+                    }
+                }
+
+                is WeatherResult.Error -> {
+                    /*
+                     * Keep all existing weather information
+                     * visible if alert detection fails.
+                     */
+                }
+
+                is WeatherResult.Success -> {
+                    // Not expected from getWeatherAlerts()
+                }
+
+                is WeatherResult.ForecastSuccess -> {
+                    // Not expected from getWeatherAlerts()
+                }
+
+                is WeatherResult.AirQualitySuccess -> {
+                    // Not expected from getWeatherAlerts()
                 }
             }
         }

@@ -69,6 +69,67 @@ class WeatherRepository {
         }
     }
 
+    suspend fun getWeatherAlerts(
+        city: String
+    ): WeatherResult {
+
+        return try {
+
+            val locations = geocodingApi.getCoordinates(
+                city = city,
+                apiKey = BuildConfig.OPENWEATHER_API_KEY
+            )
+
+            if (locations.isEmpty()) {
+                return WeatherResult.Error("City not found")
+            }
+
+            val location = locations.first()
+
+            val response = weatherApi.getCurrentWeather(
+                latitude = location.lat,
+                longitude = location.lon,
+                apiKey = BuildConfig.OPENWEATHER_API_KEY
+            )
+
+            val alerts =
+                WeatherAlertDetector.detectAlerts(response)
+
+            WeatherResult.WeatherAlertsSuccess(alerts)
+
+        } catch (e: HttpException) {
+
+            val message = when (e.code()) {
+
+                401 -> "Invalid API key"
+
+                404 -> "Location not found"
+
+                429 -> "Too many requests. Please try again later."
+
+                in 500..599 ->
+                    "Weather service is temporarily unavailable"
+
+                else ->
+                    "Unable to fetch weather alerts"
+            }
+
+            WeatherResult.Error(message)
+
+        } catch (e: IOException) {
+
+            WeatherResult.Error(
+                "Please check your internet connection"
+            )
+
+        } catch (e: Exception) {
+
+            WeatherResult.Error(
+                "Something went wrong. Please try again."
+            )
+        }
+    }
+
     suspend fun getForecast(
         city: String
     ): WeatherResult {

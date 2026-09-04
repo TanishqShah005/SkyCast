@@ -3,6 +3,7 @@ package com.example.skycast.ui
 import com.example.skycast.data.model.AirQualityResponse
 import com.example.skycast.data.model.ForecastDay
 import com.example.skycast.data.model.HourlyForecast
+import com.example.skycast.data.model.WeatherAlert
 import com.example.skycast.data.model.WeatherResponse
 
 sealed interface WeatherUiState {
@@ -16,7 +17,8 @@ sealed interface WeatherUiState {
         val searchedCity: String,
         val forecast: List<ForecastDay> = emptyList(),
         val hourlyForecast: List<HourlyForecast> = emptyList(),
-        val airQuality: AirQualityResponse? = null
+        val airQuality: AirQualityResponse? = null,
+        val weatherAlerts: List<WeatherAlert> = emptyList()
     ) : WeatherUiState
 
     data class Error(
